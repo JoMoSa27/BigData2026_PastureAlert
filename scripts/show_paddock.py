@@ -41,7 +41,7 @@ def main() -> int:
         print(f"No existe {RECORDS}")
         return 1
 
-    records = [json.loads(line) for line in RECORDS.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = [json.loads(l) for l in RECORDS.read_text(encoding="utf-8").splitlines() if l.strip()]
     latest = latest_per_paddock(records)
 
     if query:
@@ -57,7 +57,7 @@ def main() -> int:
     print(f"  THI  >= {th['thi_severe']}            -> estres severo")
     print(f"  imagen > {th['max_image_age_days']} dias        -> sin dato fiable")
     print(f"  forecast_7d >= {th['rain_rescue_mm']} mm   -> rescata de rojo a amarillo")
-    print("  pixeles validos < 60 %  -> sin dato fiable (decision del equipo)")
+    print(f"  pixeles validos < 60 %  -> sin dato fiable (decision del equipo)")
     print()
 
     for pdk in sorted(latest):
