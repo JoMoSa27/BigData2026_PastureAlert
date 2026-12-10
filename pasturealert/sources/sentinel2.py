@@ -25,6 +25,32 @@ COLLECTION = "sentinel-2-l2a"
 SCL_INVALID = {0, 1, 3, 8, 9, 10, 11}
 
 
+def ndvi(nir, red):
+    """NDVI = (NIR - Red) / (NIR + Red)."""
+    return (nir - red) / (nir + red)
+
+
+def ndmi(nir, swir):
+    """NDMI = (NIR - SWIR) / (NIR + SWIR)."""
+    return (nir - swir) / (nir + swir)
+
+
+def valid_mask(scl, inside, red=None, nir=None):
+    """Píxel usable: dentro del potrero, SCL válido, reflectancia > 0.
+
+    `red` y `nir` son opcionales: si no se pasan, sólo se aplica la máscara
+    de SCL e `inside`. Útil para tests con sólo SCL.
+    """
+    import numpy as np
+
+    mask = inside & ~np.isin(scl, list(SCL_INVALID))
+    if red is not None:
+        mask = mask & (red > 0)
+    if nir is not None:
+        mask = mask & (nir > 0)
+    return mask
+
+
 def utm_epsg(lon: float, lat: float) -> int:
     zone = int((lon + 180) // 6) + 1
     return (32600 if lat >= 0 else 32700) + zone
@@ -93,7 +119,7 @@ def paddock_series(polygon_lonlat: list[list[float]], days: int = 60) -> list[di
         nir = ds.B08.isel(time=i).values.astype("float32") - off
         swir = ds.B11.isel(time=i).values.astype("float32") - off
         scl = ds.SCL.isel(time=i).values
-        valid = inside & ~np.isin(scl, list(SCL_INVALID)) & (red > 0) & (nir > 0)
+        valid = valid_mask(scl, inside, red=red, nir=nir)
         n_valid = int(valid.sum())
         if n_valid == 0:
             rows.append(
@@ -107,13 +133,13 @@ def paddock_series(polygon_lonlat: list[list[float]], days: int = 60) -> list[di
                 }
             )
             continue
-        ndvi = (nir - red) / (nir + red)
-        ndmi = (nir - swir) / (nir + swir)
+        ndvi_arr = ndvi(nir, red)
+        ndmi_arr = ndmi(nir, swir)
         rows.append(
             {
                 "date": str(date),
-                "ndvi_mean": round(float(np.nanmean(ndvi[valid])), 3),
-                "ndmi_mean": round(float(np.nanmean(ndmi[valid])), 3),
+                "ndvi_mean": round(float(np.nanmean(ndvi_arr[valid])), 3),
+                "ndmi_mean": round(float(np.nanmean(ndmi_arr[valid])), 3),
                 "valid_pixels": n_valid,
                 "valid_pixels_pct": round(100 * n_valid / max(n_inside, 1), 1),
                 "pixels_in_paddock": n_inside,
