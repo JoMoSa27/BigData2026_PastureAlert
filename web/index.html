@@ -97,6 +97,11 @@
   .toast button{background:var(--accent);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:#1b1b1b}
   .summary{display:flex;gap:14px;align-items:center;margin-bottom:18px}
   .summary .big{font-size:22px;font-weight:700}
+  .summary svg{width:40px;height:40px;display:block}
+  .pads-scroll{max-height:330px;overflow-y:auto;padding-right:4px}
+  .datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  .datebar select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
+  .banner{background:#FFF8E6;border:1px solid #F1D79B;color:#5A4300;padding:10px 12px;border-radius:12px;font-size:15px;margin:0 0 14px}
   .proto{font-size:12px;background:var(--accent);color:#1b1b1b;padding:3px 8px;border-radius:999px;font-weight:700}
 </style>
 </head>
@@ -123,6 +128,7 @@
 </header>
 
 <main>
+<div class="banner hidden" id="dataBanner"></div>
 <!-- ============ FARMER VIEW ============ -->
 <section id="farmer">
   <!-- Owner view: the whole farm in one line, worst paddock first -->
@@ -130,52 +136,32 @@
   <div class="grid">
     <div class="card">
       <h2>1. Choose your paddock</h2>
-      <div id="map" aria-label="Farm map"></div>
-      <div class="hint" id="drawHint">Tap the corners of your paddock on the map (4 or more points). Made a mistake? Tap <b>Undo point</b>, or <b>Cancel</b> (or press Esc) to start over. When finished, tap <b>Done</b>.</div>
-      <div class="field" style="margin:12px 0 4px">
-        <label for="mode"><b>How do you want to add it?</b></label>
-        <select id="mode" onchange="setMode(this.value)" style="font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)">
-          <option value="basic">Basic · draw on the map</option>
-          <option value="precise">Precise · type coordinates</option>
-          <option value="advanced">Advanced · upload KML / GeoJSON</option>
-        </select>
-      </div>
+      <div id="map" aria-label="Map of the study paddocks"></div>
       <div class="btnrow">
-        <span id="mBasic">
-          <button class="btn primary" id="btnDraw" onclick="startDraw()">✏️ Draw paddock</button>
-          <!-- Shown only while drawing -->
-          <button class="btn primary hidden" id="btnDone" onclick="finishDraw()" disabled>✔ Done</button>
-          <button class="btn hidden" id="btnUndo" onclick="undoPoint()" disabled>↶ Undo point</button>
-          <button class="btn hidden" id="btnCancel" onclick="cancelDraw()">✖ Cancel</button>
-        </span>
-        <span id="mPrecise" class="hidden"><button class="btn primary" onclick="openCoords()">📍 Type coordinates</button></span>
-        <span id="mAdvanced" class="hidden"><label class="btn primary">📂 Upload KML / GeoJSON<input type="file" accept=".kml,.geojson,.json" onchange="loadFile(this.files[0])" style="display:none"></label></span>
+        <button class="btn" onclick="fitAll()">🗺️ All paddocks</button>
         <button class="btn" onclick="toggleBase()">🛰️ Satellite / Streets</button>
       </div>
-      <p class="src" id="modeNote">Basic: tap 4 or more corners. Area is calculated automatically.</p>
-      <div class="paddocks" id="padList"></div>
-      <div class="btnrow">
-        <button class="btn" onclick="exportGeoJSON()">⬇️ Export GeoJSON</button>
-      </div>
-      <p class="src">Your paddocks are saved in this browser. Export them as GeoJSON to use them in the Python pipeline (<code>config/paddocks.geojson</code>).</p>
+      <div class="paddocks pads-scroll" id="padList"></div>
+      <p class="src">The 20 study paddocks in Guanacaste (<code>config/paddocks.geojson</code>). Only these paddocks have satellite and weather data, so only they can be asked about.</p>
     </div>
 
     <div class="card" id="detail">
       <h2 id="dTitle">2. Paddock status</h2>
+      <div class="datebar"><label for="dateSel"><b>Image date</b></label><select id="dateSel" onchange="selectDate(this.value)"></select><span class="muted" id="dateNote" style="font-size:14px"></span></div>
       <div id="dStatus"></div>
       <div class="tiles" id="dTiles"></div>
       <h3>What to do this week</h3>
       <ol class="todo" id="dTodo"></ol>
-      <h3>Greenness over the last 60 days</h3>
+      <h3>Greenness, all clear images</h3>
       <svg id="spark" viewBox="0 0 320 90" width="100%" height="90" role="img" aria-label="Greenness trend"></svg>
       <div class="src" id="dSrc"></div>
     </div>
 
     <div class="card">
-      <h2>3. Ask PastureAlert</h2><div class="field" style="margin-top:0"><label for="lang">Language</label><select id="lang" onchange="msgLang=this.value;recompute()" style="font:inherit;padding:6px;border-radius:8px"><option value="es">Español</option><option value="en">English</option></select></div>
+      <h2>3. Ask PastureAlert</h2><div class="field" style="margin-top:0"><label for="lang">Language</label><select id="lang" onchange="msgLang=this.value;renderAll()" style="font:inherit;padding:6px;border-radius:8px"><option value="es">Español</option><option value="en">English</option></select></div>
       <div class="phone">
         <div class="tg-head"><div class="avatar">P</div><div><b>PastureAlert</b><br><span class="muted" style="font-size:13px" id="chatMode">assistant</span></div></div>
-        <!-- First bubble: summary of the selected paddock. Then the conversation. -->
+        <!-- First bubble: summary of the selected paddock and date. Then the conversation. -->
         <div class="chatlog" id="chatLog"><div class="msg" id="tgMsg"></div></div>
         <div class="quick">
           <button onclick="ask(quickQ('what'))" id="q1">What should I do?</button>
@@ -188,7 +174,7 @@
           <button class="btn primary" type="submit">Send</button>
         </form>
       </div>
-      <p class="src" id="chatNote">Answers come from your paddock data and the MAG/INTA rules. Questions about animal health, prices, areas you have not drawn or the far future are redirected.</p>
+      <p class="src" id="chatNote">Answers use the selected paddock and image date, and the MAG/INTA rules. Questions about animal health, prices, other areas or the far future are redirected.</p>
     </div>
   </div>
 </section>
@@ -210,57 +196,29 @@
 
     <div class="card">
       <h2>Business rules (thresholds)</h2>
-      <div class="field"><label>Red alert if greenness (NDVI) &lt;</label><input type="number" step="0.01" id="tRed" value="0.40" onchange="recompute()"></div>
-      <div class="field"><label>Caution if greenness (NDVI) &lt;</label><input type="number" step="0.01" id="tYel" value="0.55" onchange="recompute()"></div>
-      <div class="field"><label>Forecast rain that cancels the alert (mm) ≥</label><input type="number" step="1" id="tRain" value="25" onchange="recompute()"></div>
-      <div class="field"><label>Heat stress if THI ≥</label><input type="number" step="1" id="tThi" value="72" onchange="recompute()"></div>
-      <div class="field"><label>No data if valid pixels &lt; (%)</label><input type="number" step="5" id="tValid" value="40" onchange="recompute()"></div>
-      <p class="src">Sources: NDVI 0.40 alarm from the team pitch (placeholder; per-paddock percentiles planned). THI ≥ 72 = heat stress (Ruiz-Jaramillo et al. 2019, Agronomía Mesoamericana). Rain and valid-pixel values are placeholders.</p>
-      <h3>Context the model receives (selected paddock)</h3>
+      <table><tbody id="thrBody"></tbody></table>
+      <p class="src">Read from <code>pasturealert/rules.py</code>, the same rules that decided each record. Sources: NDVI 0.40 alarm from the team pitch (placeholder; per-paddock percentiles planned). THI 72 / 80 = moderate / severe heat stress (Ruiz-Jaramillo et al. 2019, Agronomía Mesoamericana).</p>
+      <h3>Context the model receives (selected paddock and date)</h3>
       <pre id="payload"></pre>
     </div>
 
     <div class="card" style="grid-column:1/-1">
-      <h2>Numbers per paddock</h2>
-      <div class="scroll"><table><thead><tr><th>Paddock</th><th>Area</th><th>Mean NDVI</th><th>Δ NDVI 15 days</th><th>Valid pixels</th><th>Rain 7 d</th><th>Forecast 7 d</th><th>Max THI</th><th>Soil moisture</th><th>Last image</th><th>Decision</th></tr></thead><tbody id="numBody"></tbody></table></div>
-      <div class="btnrow"><button class="btn" onclick="resetFarm()">↺ Reset to the example farm</button></div>
-      <p class="src">Simulated data for the prototype. Next step: replace it with the output of the Python script (Sentinel-2 + weather).</p>
+      <h2>Numbers per paddock (selected date, or latest)</h2>
+      <div class="scroll"><table><thead><tr><th>Paddock</th><th>Area</th><th>Clear images</th><th>Image date</th><th>Mean NDVI</th><th>Δ NDVI 15 days</th><th>Valid pixels</th><th>Rain 7 d</th><th>Rain next 7 d</th><th>Max THI</th><th>Decision</th></tr></thead><tbody id="numBody"></tbody></table></div>
+      <p class="src">From <code>data/records.jsonl</code> (<code>scripts/build_history.py</code>: Sentinel-2 L2A from Planetary Computer + Open-Meteo).</p>
     </div>
   </div>
 </section>
 </main>
 
-<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" class="hidden">Undo</button></div>
-
-<!-- Coordinates modal -->
-<div class="modal" id="coordModal">
-  <div class="card">
-    <h2>Type coordinates</h2>
-    <p class="muted" style="font-size:15px">One corner per line, as <i>latitude, longitude</i>. At least 4 corners.</p>
-    <textarea id="coordTxt">10.4705, -84.5195
-10.4705, -84.5160
-10.4675, -84.5160
-10.4675, -84.5195</textarea>
-    <div class="btnrow"><button class="btn primary" onclick="saveCoords()">Save paddock</button><button class="btn" onclick="closeCoords()">Cancel</button></div>
-  </div>
-</div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ---------- Simulated data (expected output of the Python script) ----------
+// ---------- Data from the local server (scripts/serve.py → /api/farm) ----------
 let msgLang="es";
-const PADS = [
-  {id:1,name:"Paddock 1 · La Quebrada",ha:3.2,ndvi:0.68,dndvi:+0.04,valid:92,rain7:42,fc7:35,thi:74,soil:0.34,img:"2026-12-07",cloud:8,
-   poly:[[10.4740,-84.5230],[10.4740,-84.5190],[10.4712,-84.5188],[10.4710,-84.5228]],trend:[0.58,0.60,0.61,0.63,0.62,0.65,0.66,0.67,0.68]},
-  {id:2,name:"Paddock 2 · El Llano",ha:4.1,ndvi:0.52,dndvi:-0.06,valid:85,rain7:9,fc7:12,thi:79,soil:0.22,img:"2026-12-07",cloud:15,
-   poly:[[10.4740,-84.5185],[10.4740,-84.5140],[10.4712,-84.5142],[10.4710,-84.5183]],trend:[0.64,0.63,0.61,0.60,0.58,0.57,0.55,0.53,0.52]},
-  {id:3,name:"Paddock 3 · Bajo",ha:2.6,ndvi:0.31,dndvi:-0.12,valid:88,rain7:0,fc7:4,thi:81,soil:0.14,img:"2026-12-07",cloud:5,
-   poly:[[10.4705,-84.5228],[10.4705,-84.5190],[10.4678,-84.5192],[10.4676,-84.5226]],trend:[0.50,0.48,0.45,0.43,0.41,0.38,0.36,0.33,0.31]},
-  {id:4,name:"Paddock 4 · La Loma",ha:3.8,ndvi:0.45,dndvi:-0.03,valid:90,rain7:6,fc7:38,thi:76,soil:0.25,img:"2026-12-07",cloud:10,
-   poly:[[10.4705,-84.5185],[10.4705,-84.5140],[10.4678,-84.5142],[10.4676,-84.5183]],trend:[0.50,0.49,0.49,0.48,0.47,0.47,0.46,0.46,0.45]},
-  {id:5,name:"Paddock 5 · Río",ha:2.9,ndvi:null,dndvi:null,valid:18,rain7:55,fc7:40,thi:73,soil:0.41,img:"2026-11-22",cloud:82,
-   poly:[[10.4672,-84.5228],[10.4672,-84.5190],[10.4648,-84.5192],[10.4646,-84.5226]],trend:[0.70,0.71,0.69,null,null,null,null,null,null]},
-];
+let FARM={paddocks:[],mock:false,thresholds:{},context_keys:[]};
+let selected=null;          // paddock id
+const chosenDate={};        // paddock id -> chosen image date (default: latest)
+
 const INDICES = [
   {n:"Greenness NDVI",src:"Sentinel-2 L2A",res:10,f:"~5 days"},
   {n:"Leaf moisture NDMI",src:"Sentinel-2 L2A",res:20,f:"~5 days"},
@@ -274,18 +232,26 @@ const INDICES = [
   {n:"Satellite rain",src:"GPM IMERG",res:11000,f:"30 min"},
   {n:"Elevation and slope",src:"Copernicus DEM GLO-30",res:30,f:"static"},
 ];
-let selected = 3;
 
-// ---------- Rules ----------
-function th(){return{red:+tRed.value,yel:+tYel.value,rain:+tRain.value,thi:+tThi.value,valid:+tValid.value}}
+function pad(id){ return FARM.paddocks.find(p=>p.id===id); }
+// The record shown for a paddock: the chosen date, or the latest one.
+function rec(p){ if(!p||!p.records.length) return null; return p.records.find(r=>r.date===chosenDate[p.id]) || p.records.at(-1); }
+
+// ---------- Levels come from rules.py (rule_decision in each record) ----------
+const LVL={green:"ok",yellow:"warn",red:"bad",grey:"none"};
+const LABEL={ok:"Good",warn:"Caution",bad:"Needs rest",none:"No clear image"};
 function decide(p){
-  const t=th();
-  if(p.img==="pending") return {lvl:"none",label:"Not measured yet",reason:"New paddock: run the data pipeline to measure it."};
-  if(p.ndvi===null||p.valid<t.valid) return {lvl:"none",label:"No data",reason:`The last image is ${p.cloud}% cloud.`};
-  if(p.ndvi<t.red && p.fc7<t.rain) return {lvl:"bad",label:"Needs rest",reason:"Dry grass and not enough rain coming."};
-  if(p.ndvi<t.red) return {lvl:"warn",label:"Caution",reason:"Dry grass, but rain is coming."};
-  if(p.ndvi<t.yel || p.thi>=t.thi) return {lvl:"warn",label:"Caution",reason:p.thi>=t.thi?"Strong heat for the cattle.":"Greenness is dropping."};
-  return {lvl:"ok",label:"Good",reason:"Green grass in good condition."};
+  const r=rec(p);
+  if(!r) return {lvl:"none",label:"No data yet",reason:"The satellite and weather data for this paddock have not been downloaded yet.",r:null};
+  const d=r.rule_decision, lvl=LVL[d.level];
+  const why=[];
+  if(d.grass==="red") why.push("Dry grass and not enough rain coming.");
+  if(d.grass==="yellow") why.push("Dry grass, but rain is coming.");
+  if(d.grass==="grey") why.push("No clear satellite image for this date.");
+  if(d.heat==="red") why.push("Very strong heat for the cattle.");
+  if(d.heat==="yellow") why.push("Strong heat for the cattle.");
+  if(!why.length) why.push("Green grass in good condition.");
+  return {lvl,label:LABEL[lvl],reason:why.join(" "),r,d};
 }
 const COLORS={ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)",none:"var(--none)"};
 const HEX={ok:"#2E7D32",warn:"#A15C00",bad:"#C62828",none:"#6B7280"};
@@ -296,249 +262,159 @@ const ICON={
   none:'<svg viewBox="0 0 48 48"><path d="M14 32a8 8 0 010-16 11 11 0 0121 3 7 7 0 01-1 13z" fill="#fff" opacity=".9"/></svg>'};
 const SYM={ok:"✔",warn:"!",bad:"✖",none:"☁"};
 
-function todo(p,d){
-  if(d.lvl==="none") return ["Wait for the next clear image (Sentinel-2 revisits about every 5 days).","If you can, walk the paddock and tell the bot what you see."];
-  if(d.lvl==="bad") return ["Move the cattle out of this paddock today.","Let it rest 35–60 days depending on the grass (INTA 2022 guide).","Use Paddock 1, which is green and had rain."];
-  if(d.lvl==="warn"&&p.thi>=th().thi) return ["Make sure there is shade and fresh water in the hottest hours.","Move the cattle early in the morning or late in the afternoon."];
-  if(d.lvl==="warn") return ["You can use it a few more days; watch the grass height.","Plan which paddock to rotate to next week."];
-  return ["Good paddock to graze.","Graze at most 3 days, ideally 1 (INTA 2022 guide)."];
-}
-function message(p,d){
-  if(p.img==="pending") return msgLang==="en"?`⚪ ${p.name}: I have no data for this paddock yet. I will send the first report after the next update.`:`⚪ ${p.name}: todavía no tengo datos de este potrero. Le envío el primer reporte después de la próxima actualización.`;
-  if(msgLang==="en") return messageEn(p,d);
-  const n=p.name.split(" · ")[0];
-  if(d.lvl==="none") return `☁️ ${n}: no pude ver el pasto esta semana porque había muchas nubes (${p.cloud}%).\n\nLe aviso apenas llegue una imagen clara.`;
-  const ndvi=p.ndvi.toFixed(2);
-  if(d.lvl==="bad") return `🔴 ${n} necesita descanso.\n\nVerdor: ${ndvi} (bajo). Lluvia últimos 7 días: ${p.rain7} mm. Lluvia esperada: ${p.fc7} mm.\n\n👉 Saque el ganado hoy y déjelo descansar de 35 a 60 días (guía INTA 2022). El Potrero 1 está verde.`;
-  if(d.lvl==="warn") return `🟡 ${n}: atención.\n\nVerdor: ${ndvi}. ${d.reason} Lluvia esperada: ${p.fc7} mm.\n\n👉 ${todo(p,d)[0]}`;
-  return `🟢 ${n} está bien.\n\nVerdor: ${ndvi}. Lluvia últimos 7 días: ${p.rain7} mm.\n\n👉 Buen potrero para entrar con el ganado.`;
+function todo(d){
+  if(!d.r) return ["Wait until the data for this paddock is downloaded.","Meanwhile, walk the paddock and check the grass height."];
+  const out=[];
+  if(d.d.grass==="grey") out.push("Wait for the next clear image (Sentinel-2 passes about every 5 days).","If you can, walk the paddock and check the grass.");
+  if(d.d.grass==="red") out.push("Move the cattle out of this paddock.","Let it rest 35–60 days depending on the grass (INTA 2022 guide).");
+  if(d.d.grass==="yellow") out.push("Use it only a few more days and watch the grass height.","Plan which paddock to rotate to next.");
+  if(d.d.grass==="green") out.push("Good paddock to graze.","Graze at most 3 days, ideally 1 (INTA 2022 guide).");
+  if(d.d.heat!=="green") out.push("Make sure there is shade and fresh water in the hottest hours.");
+  return out;
 }
 
-function messageEn(p,d){
-  const n=p.name.split(" · ")[0];
-  if(d.lvl==="none") return `☁️ ${n}: I could not see the grass this week because of heavy cloud (${p.cloud}%).\n\nI will let you know as soon as a clear image arrives.`;
-  const ndvi=p.ndvi.toFixed(2);
-  if(d.lvl==="bad") return `🔴 ${n} needs rest.\n\nGreenness: ${ndvi} (low). Rain, last 7 days: ${p.rain7} mm. Rain expected: ${p.fc7} mm.\n\n👉 Move the cattle out today and let it rest 35–60 days (INTA 2022). Paddock 1 is green.`;
-  if(d.lvl==="warn") return `🟡 ${n}: caution.\n\nGreenness: ${ndvi}. ${d.reason} Rain expected: ${p.fc7} mm.\n\n👉 ${todo(p,d)[0]}`;
-  return `🟢 ${n} is in good shape.\n\nGreenness: ${ndvi}. Rain, last 7 days: ${p.rain7} mm.\n\n👉 Good paddock to graze.`;
-}
 // ---------- Map ----------
-const map=L.map('map',{zoomControl:true}).setView([10.4695,-84.5185],15);
+const map=L.map('map',{zoomControl:true}).setView([10.45,-85.3],9);
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
 const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 sat.addTo(map); let onSat=true;
 function toggleBase(){ if(onSat){map.removeLayer(sat);osm.addTo(map)}else{map.removeLayer(osm);sat.addTo(map)} onSat=!onSat; }
-const layers={};
+const layers=L.layerGroup().addTo(map);
+// Paddocks are a few hectares spread over ~100 km: draw the polygon plus a dot that stays visible when zoomed out.
 function drawPads(){
-  for(const k in layers){ map.removeLayer(layers[k]); delete layers[k]; }
-  PADS.forEach(p=>{
-    const d=decide(p);
-    const l=L.polygon(p.poly,{color:p.id===selected?"#ffffff":HEX[d.lvl],weight:p.id===selected?4:2,fillColor:HEX[d.lvl],fillOpacity:.45}).addTo(map);
-    l.bindTooltip(`${p.name.split(" · ")[0]} · ${d.label}`,{permanent:false});
-    l.on('click',()=>select(p.id));
-    layers[p.id]=l;
+  layers.clearLayers();
+  FARM.paddocks.forEach(p=>{
+    const d=decide(p), on=p.id===selected;
+    const tip=`${esc(p.name)} · ${d.label}`;
+    L.polygon(p.polygon,{color:on?"#ffffff":HEX[d.lvl],weight:on?4:2,fillColor:HEX[d.lvl],fillOpacity:.45}).bindTooltip(tip).on('click',()=>select(p.id)).addTo(layers);
+    L.circleMarker(p.centroid,{radius:on?10:7,color:"#fff",weight:2,fillColor:HEX[d.lvl],fillOpacity:1}).bindTooltip(tip).on('click',()=>select(p.id,true)).addTo(layers);
   });
 }
+function fitAll(){ if(FARM.paddocks.length) map.fitBounds(L.latLngBounds(FARM.paddocks.map(p=>p.centroid)),{padding:[20,20]}); }
+function zoomTo(p){ map.flyToBounds(L.polygon(p.polygon).getBounds(),{maxZoom:16,duration:.8}); }
 
-// ---------- Drawing ----------
-let drawing=false, pts=[], tmp=null, markers=[];
-// Show the drawing buttons (Done / Undo / Cancel) only while drawing.
-function setDrawingUI(on){
-  drawing=on;
-  btnDraw.classList.toggle('hidden',on);
-  [btnDone,btnUndo,btnCancel].forEach(b=>b.classList.toggle('hidden',!on));
-  drawHint.style.display=on?'block':'none';
-  map.getContainer().style.cursor=on?'crosshair':'';
-  updateDrawButtons();
-}
-function updateDrawButtons(){ btnDone.disabled=pts.length<4; btnUndo.disabled=pts.length===0; }
-function startDraw(){ pts=[]; clearTmp(); setDrawingUI(true); }
-// Redraw the dashed preview from the current list of points.
-function redrawTmp(){
-  clearTmp();
-  pts.forEach(pt=>markers.push(L.circleMarker(pt,{radius:7,color:'#fff',fillColor:'#E0A526',fillOpacity:1,weight:2}).addTo(map)));
-  if(pts.length>1) tmp=L.polygon(pts,{color:'#E0A526',dashArray:'6 6',weight:3,fillOpacity:.15}).addTo(map);
-  updateDrawButtons();
-}
-function undoPoint(){ pts.pop(); redrawTmp(); }
-function cancelDraw(){ pts=[]; clearTmp(); setDrawingUI(false); showToast('Drawing cancelled.'); }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&drawing) cancelDraw(); });
-function clearTmp(){if(tmp)map.removeLayer(tmp);markers.forEach(m=>map.removeLayer(m));tmp=null;markers=[]}
-map.on('click',e=>{
-  if(!drawing)return;
-  pts.push([e.latlng.lat,e.latlng.lng]);
-  redrawTmp();
-});
-function finishDraw(){ if(pts.length<4)return; const poly=pts; pts=[]; clearTmp(); setDrawingUI(false); addPad(poly); }
-function areaHa(poly){ // flat approximation, fine for small paddocks
-  const R=6371000, lat0=poly[0][0]*Math.PI/180;
-  const xy=poly.map(([la,lo])=>[lo*Math.PI/180*R*Math.cos(lat0), la*Math.PI/180*R]);
-  let a=0; for(let i=0;i<xy.length;i++){const[j1,k1]=xy[i],[j2,k2]=xy[(i+1)%xy.length];a+=j1*k2-j2*k1}
-  return Math.abs(a/2)/10000;
-}
-// New paddocks have no data yet: the Python pipeline fills them in later.
-function addPad(poly){
-  const id=PADS.reduce((m,p)=>Math.max(m,p.id),0)+1;   // never reuse an id after a delete
-  PADS.push({id,name:`Paddock ${id} · New`,ha:+areaHa(poly).toFixed(1),ndvi:null,dndvi:null,valid:0,rain7:null,fc7:null,thi:0,soil:0,img:"pending",cloud:100,poly,trend:[]});
-  saveFarm(); select(id); map.fitBounds(L.polygon(poly).getBounds(),{maxZoom:16});
-  showToast(`${PADS.at(-1).name} added (${PADS.at(-1).ha} ha).`);
-}
-
-// Delete right away and offer "Undo" for a few seconds (more forgiving than a confirm dialog).
-let lastDeleted=null;
-function deletePad(id){
-  const i=PADS.findIndex(p=>p.id===id); if(i<0)return;
-  lastDeleted={pad:PADS[i],index:i};
-  PADS.splice(i,1);
-  if(selected===id) selected=PADS[0]?.id ?? null;
-  saveFarm(); recompute();
-  showToast(`${lastDeleted.pad.name} deleted.`, ()=>{ PADS.splice(lastDeleted.index,0,lastDeleted.pad); selected=lastDeleted.pad.id; saveFarm(); recompute(); showToast('Restored.'); });
-}
-function renamePad(id){
-  const p=PADS.find(x=>x.id===id); if(!p)return;
-  const name=prompt('New name for this paddock:',p.name);
-  if(name&&name.trim()){ p.name=name.trim().slice(0,40); saveFarm(); recompute(); }
-}
-
-// Browser storage (localStorage): the farm survives a page reload on this device.
-// It can be empty or blocked in some browsers, so every access is guarded.
-const STORE_KEY='pasturealert.farm.v1';
-function saveFarm(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(PADS)); }catch(e){} }
-function loadFarm(){
-  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const saved=JSON.parse(raw); if(Array.isArray(saved)){ PADS.splice(0,PADS.length,...saved); } } }catch(e){}
-}
-function resetFarm(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} location.reload(); }
-
-// Same format as config/paddocks.geojson: [lon, lat] order, closed ring.
-function exportGeoJSON(){
-  const fc={type:"FeatureCollection",features:PADS.map(p=>{
-    const ring=p.poly.map(([la,lo])=>[+lo.toFixed(6),+la.toFixed(6)]); ring.push(ring[0]);
-    return {type:"Feature",properties:{id:String(p.id),name:p.name},geometry:{type:"Polygon",coordinates:[ring]}};
-  })};
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(fc,null,2)],{type:'application/geo+json'}));
-  a.download='paddocks.geojson'; a.click(); URL.revokeObjectURL(a.href);
-}
-
-// Small message at the bottom of the screen, with an optional Undo button.
-let toastTimer=null;
-function showToast(text,onUndo){
-  toastMsg.textContent=text; toast.style.display='flex';
-  toastUndo.classList.toggle('hidden',!onUndo);
-  toastUndo.onclick=()=>{ toast.style.display='none'; onUndo&&onUndo(); };
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.style.display='none',onUndo?8000:3000);
-}
-function openCoords(){coordModal.style.display='flex'}
-function closeCoords(){coordModal.style.display='none'}
-function saveCoords(){
-  const poly=coordTxt.value.trim().split(/\n+/).map(l=>l.split(',').map(Number)).filter(a=>a.length===2&&a.every(isFinite));
-  if(poly.length<4){showToast('I need at least 4 corners.');return}
-  closeCoords(); addPad(poly);
-}
-
-function setMode(m){
-  mBasic.classList.toggle('hidden',m!=='basic');mPrecise.classList.toggle('hidden',m!=='precise');mAdvanced.classList.toggle('hidden',m!=='advanced');
-  modeNote.textContent={basic:"Basic: tap 4 or more corners. Area is calculated automatically.",precise:"Precise: paste corners from a GPS or a surveyor, one per line (latitude, longitude).",advanced:"Advanced: upload a paddock drawn in Google Earth (KML) or a GIS tool (GeoJSON). The first polygon is used."}[m];
-}
-function loadFile(f){
-  if(!f)return; const r=new FileReader();
-  r.onload=()=>{let poly=null;const t=r.result;
-    try{
-      if(/\.kml$/i.test(f.name)){const x=new DOMParser().parseFromString(t,'text/xml');const c=x.getElementsByTagName('coordinates')[0];
-        poly=c.textContent.trim().split(/\s+/).map(q=>{const[lo,la]=q.split(',').map(Number);return[la,lo]});}
-      else{const g=JSON.parse(t);const geom=g.type==='FeatureCollection'?g.features[0].geometry:(g.type==='Feature'?g.geometry:g);
-        const ring=geom.type==='MultiPolygon'?geom.coordinates[0][0]:geom.coordinates[0];poly=ring.map(([lo,la])=>[la,lo]);}
-      if(poly.length>1&&poly[0][0]===poly.at(-1)[0]&&poly[0][1]===poly.at(-1)[1])poly.pop();
-      if(poly.length<3)throw 0; addPad(poly);
-    }catch(e){showToast('Could not read a polygon from this file.')}
-  }; r.readAsText(f);
-}
 // ---------- Plain words for the farmer (numbers stay in the admin view) ----------
-function grassWord(p){ if(p.ndvi===null)return "—"; const t=th(); return p.ndvi<t.red?"Dry":p.ndvi<t.yel?"Fair":"Green"; }
-function trendWord(dl){ if(dl===null||dl===undefined)return ""; return dl<=-0.05?"Getting worse":dl>=0.05?"Improving":"Stable"; }
-function heatWord(v){ if(!v)return "—"; return v>=80?"Very hot":v>=th().thi?"Hot":"Normal"; }
-// ---------- Chat with the local server (scripts/serve.py) ----------
+function trendWord(dl){ if(dl===null||dl===undefined)return "No earlier image to compare"; return dl<=-0.05?"Getting worse":dl>=0.05?"Improving":"Stable"; }
+const GRASS={green:"Green",yellow:"Dry",red:"Dry",grey:"—"};
+const HEAT={green:"Normal",yellow:"Hot",red:"Very hot"};
+const mm=v=>v==null?"—":`${Math.round(v)} mm`;
+
+// ---------- Chat with the local server ----------
 const QUICK={es:{what:"¿Qué debería hacer con este potrero?",rain:"¿Va a llover esta semana?",heat:"¿Hace mucho calor para el ganado?",graze:"¿Puedo meter el ganado?"},
              en:{what:"What should I do with this paddock?",rain:"Will it rain this week?",heat:"Is it too hot for the cattle?",graze:"Can I graze it?"}};
 function quickQ(k){ return QUICK[msgLang][k]; }
 function bubble(text,mine){ const d=document.createElement('div'); d.className='msg'+(mine?' me':''); d.textContent=text; chatLog.appendChild(d); chatLog.scrollTop=chatLog.scrollHeight; return d; }
+const OFFLINE={es:'No hay conexión con el servidor local. Ejecute: python scripts/serve.py',en:'No connection to the local server. Run: python scripts/serve.py'};
+async function post(url,body){ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); return r.json(); }
+// The server looks up the record by paddock id and date, so the model sees exactly the stored context.
+function choice(){ const p=pad(selected), r=rec(p); return {paddock_id:selected,date:r?r.date:null,lang:msgLang}; }
 async function ask(q){
   q=(q||'').trim(); if(!q)return; askInput.value='';
   bubble(q,true); const wait=bubble('…',false);
-  const p=PADS.find(x=>x.id===selected)||null;
   try{
-    const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,lang:msgLang,paddock:p})});
-    const data=await r.json();
+    const data=await post('/api/ask',{question:q,...choice()});
     wait.textContent=data.answer||data.error||'No answer.';
     chatMode.textContent=data.mode==='model'?'fine-tuned Qwen3':'rules (model not loaded)';
-  }catch(e){
-    wait.textContent=msgLang==='es'?'No hay conexión con el servidor local. Ejecute: python scripts/serve.py':'No connection to the local server. Run: python scripts/serve.py';
-  }
+  }catch(e){ wait.textContent=OFFLINE[msgLang]; }
 }
+async function firstMessage(){
+  [...chatLog.querySelectorAll(".msg:not(#tgMsg)")].forEach(m=>m.remove());
+  if(selected===null){ tgMsg.textContent=''; return; }
+  tgMsg.textContent='…';
+  try{ const data=await post('/api/message',choice()); tgMsg.textContent=data.message||data.error||''; }
+  catch(e){ tgMsg.textContent=OFFLINE[msgLang]; }
+}
+
 // ---------- Render ----------
-function select(id){selected=id;recompute()}
-// Escape user-typed names before putting them into HTML.
+function select(id,zoom){ selected=id; renderAll(); if(zoom) zoomTo(pad(id)); }
+function selectDate(date){ chosenDate[selected]=date; renderAll(); }
+// Escape text before putting it into HTML.
 function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function renderList(){
-  if(!PADS.length){ padList.innerHTML='<p class="muted">No paddocks yet. Draw one on the map.</p>'; return; }
-  padList.innerHTML=PADS.map(p=>{const d=decide(p);return `<div class="padrow">
-    <button class="pad ${p.id===selected?'sel':''}" onclick="select(${p.id})">
-      <span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span><span><b>${esc(p.name)}</b><br><span class="muted" style="font-size:14px">${p.ha} ha</span></span></button>
-    <button class="iconbtn" title="Rename" aria-label="Rename ${esc(p.name)}" onclick="renamePad(${p.id})">✎</button>
-    <button class="iconbtn" title="Delete" aria-label="Delete ${esc(p.name)}" onclick="deletePad(${p.id})">🗑</button></div>`}).join('');
+  if(!FARM.paddocks.length){ padList.innerHTML='<p class="muted">No paddocks in config/paddocks.geojson.</p>'; return; }
+  padList.innerHTML=FARM.paddocks.map(p=>{const d=decide(p);return `<button class="pad ${p.id===selected?'sel':''}" onclick="select('${esc(p.id)}',true)">
+      <span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span><span><b>${esc(p.name)}</b><br><span class="muted" style="font-size:14px">${p.area_ha} ha · ${p.records.length} clear images</span></span></button>`}).join('');
 }
 function renderDetail(){
-  const p=PADS.find(x=>x.id===selected);
-  if(!p){ dTitle.textContent='2. Paddock status'; dStatus.innerHTML='<p class="muted">Select or draw a paddock.</p>'; dTiles.innerHTML=''; dTodo.innerHTML=''; spark.innerHTML=''; tgMsg.textContent=''; payload.textContent=''; return; }
-  const d=decide(p);
+  const p=pad(selected);
+  if(!p){ dTitle.textContent='2. Paddock status'; dStatus.innerHTML='<p class="muted">Select a paddock on the map or in the list.</p>'; dTiles.innerHTML=''; dTodo.innerHTML=''; spark.innerHTML=''; dateSel.innerHTML=''; payload.textContent=''; return; }
+  const d=decide(p), r=d.r;
   dTitle.textContent=`2. ${p.name}`;
+  dateSel.innerHTML=p.records.length?p.records.slice().reverse().map((x,i)=>`<option value="${x.date}" ${x===r?'selected':''}>${x.date}${i===0?' (latest)':''}</option>`).join(''):'<option>no images yet</option>';
+  dateSel.disabled=!p.records.length;
+  dateNote.textContent=r&&r.forecast_is_observed?'Past date: "next 7 days" is the rain that actually fell.':'';
   dStatus.innerHTML=`<div class="status" style="background:${COLORS[d.lvl]}">${ICON[d.lvl]}<div><div class="big">${d.label}</div><div>${d.reason}</div></div></div>`;
-  const pos=p.ndvi===null?0:Math.max(0,Math.min(1,p.ndvi/0.9))*100;
-  const tiles=[
-    ["🌱","Grass",grassWord(p),p.ndvi===null?"No clear image":trendWord(p.dndvi),true],
-    ["🌧️","Rain, last 7 days",p.rain7==null?"—":`${p.rain7} mm`,"Observed"],
-    ["☔","Rain, next 7 days",p.fc7==null?"—":`${p.fc7} mm`,"Forecast"],
-    ["🌡️","Heat for cattle",heatWord(p.thi),!p.thi?"Not measured yet":(p.thi>=th().thi?"Heat stress":"Normal")],
-    ["💧","Soil moisture",p.soil?`${Math.round(p.soil*100)} %`:"—",!p.soil?"Not measured yet":(p.soil<0.2?"Dry":"Adequate")],
-    ["🛰️","Last image",p.img==="pending"?"—":p.img,p.img==="pending"?"Not measured yet":`${p.cloud}% cloud`],
-  ];
-  dTiles.innerHTML=tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]} ${t[1]}</div><div class="val">${t[2]}</div><div class="note muted">${t[3]}</div>${t[4]&&p.ndvi!==null?`<div class="bar"><i style="left:${pos}%"></i></div>`:''}</div>`).join('');
-  dTodo.innerHTML=todo(p,d).map(x=>`<li>${x}</li>`).join('');
-  // sparkline
-  const tr=p.trend, w=320,h=90; let path="",dots="";
-  const yv=v=>h-10-(v-0.2)/(0.8-0.2)*(h-20);
-  tr.forEach((v,i)=>{if(v===null)return;const x=10+i*(w-20)/Math.max(1,tr.length-1);path+=(path?"L":"M")+x+","+yv(v);dots+=`<circle cx="${x}" cy="${yv(v)}" r="3.5" fill="var(--primary)"/>`});
-  const yr=yv(th().red);
-  spark.innerHTML=`<line x1="0" x2="${w}" y1="${yr}" y2="${yr}" stroke="#C62828" stroke-dasharray="5 5"/><text x="${w-4}" y="${yr-4}" text-anchor="end" font-size="11" fill="#C62828">alert threshold ${th().red.toFixed(2)}</text><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="3"/>${dots}`;
-  dSrc.textContent=`Sources: Sentinel-2 (greenness), CHIRPS (observed rain), Open-Meteo (forecast). Simulated data in this prototype.`;
-  tgMsg.textContent=message(p,d); [...chatLog.querySelectorAll(".msg:not(#tgMsg)")].forEach(m=>m.remove());
-  // payload admin
-  payload.textContent=JSON.stringify({paddock:p.name,area_ha:p.ha,image_date:p.img,ndvi_mean:p.ndvi,ndvi_delta_15d:p.dndvi,valid_pixels_pct:p.valid,rain_7d_mm:p.rain7,forecast_7d_mm:p.fc7,thi_max:p.thi,soil_moisture:p.soil,rules:th(),rule_decision:d.label,message_language:msgLang,instruction:"Write a short, simple message with the real numbers and one concrete action. If data is missing, say so."},null,2);
+  if(r){
+    const pos=r.ndvi_mean==null?0:Math.max(0,Math.min(1,r.ndvi_mean/0.9))*100;
+    const tiles=[
+      ["🌱","Grass",GRASS[d.d.grass],d.d.grass==="grey"?"No clear image":trendWord(r.ndvi_delta_15d),r.ndvi_mean!=null],
+      ["🌧️","Rain, last 7 days",mm(r.rain_7d_mm),"Zone around the farm"],
+      ["☔","Rain, next 7 days",mm(r.forecast_7d_mm),r.forecast_is_observed?"Observed afterwards":"Forecast for the zone"],
+      ["🌡️","Heat for cattle",HEAT[d.d.heat],"Next 7 days"],
+      ["☁️","Seen without clouds",r.valid_pixels_pct==null?"—":`${Math.round(r.valid_pixels_pct)} %`,"of the paddock"],
+      ["🛰️","Satellite image",r.image_date||"—",r.image_age_days==null?"":`${r.image_age_days} days old`],
+    ];
+    dTiles.innerHTML=tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]} ${t[1]}</div><div class="val">${t[2]}</div><div class="note muted">${t[3]}</div>${t[4]?`<div class="bar"><i style="left:${pos}%"></i></div>`:''}</div>`).join('');
+  } else dTiles.innerHTML='';
+  dTodo.innerHTML=todo(d).map(x=>`<li>${x}</li>`).join('');
+  // sparkline over every clear image of the paddock; the chosen date is ringed
+  const tr=p.records, w=320,h=90; let path="",dots="";
+  const yv=v=>h-10-(Math.max(0,Math.min(0.9,v))-0)/(0.9)*(h-20);
+  tr.forEach((x,i)=>{ if(x.ndvi_mean==null)return; const X=10+i*(w-20)/Math.max(1,tr.length-1), Y=yv(x.ndvi_mean);
+    path+=(path?"L":"M")+X+","+Y; dots+=`<circle cx="${X}" cy="${Y}" r="${x===r?6:3}" fill="${x===r?'var(--accent)':'var(--primary)'}" stroke="#fff" stroke-width="${x===r?2:0}"/>`; });
+  const alarm=FARM.thresholds.ndvi_alarm??0.4, ya=yv(alarm);
+  spark.innerHTML=tr.length?`<line x1="0" x2="${w}" y1="${ya}" y2="${ya}" stroke="#C62828" stroke-dasharray="5 5"/><text x="${w-4}" y="${ya-4}" text-anchor="end" font-size="11" fill="#C62828">alert threshold ${alarm.toFixed(2)}</text><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2"/>${dots}`:'<text x="160" y="50" text-anchor="middle" font-size="13" fill="#888">no images yet</text>';
+  if(tr.length) spark.innerHTML+=`<text x="10" y="${h-1}" font-size="10" fill="#888">${tr[0].date}</text><text x="${w-10}" y="${h-1}" text-anchor="end" font-size="10" fill="#888">${tr.at(-1).date}</text>`;
+  dSrc.textContent=`Sources: Sentinel-2 L2A via Planetary Computer (greenness, clouds), Open-Meteo (rain, heat; zone scale).${FARM.mock?' SIMULATED records (mock).':''}`;
+  // the exact context the model receives (llm.user_turn): CONTEXT_KEYS, decision reduced to level/grass/heat
+  if(r){ const c={}; FARM.context_keys.forEach(k=>c[k]=r[k]); c.rule_decision={level:r.rule_decision.level,grass:r.rule_decision.grass,heat:r.rule_decision.heat};
+    payload.textContent=`PADDOCK CONTEXT: ${JSON.stringify(c,null,2)}`; }
+  else payload.textContent='No record for this paddock yet.';
 }
 function renderIndices(){
   const max=+maxRes.value; maxResLbl.textContent=max>=1000?(max/1000).toFixed(1)+" km":max+" m";
   idxBody.innerHTML=INDICES.map(i=>{let c,t; if(i.res>10000){c="drop";t="Discarded (> 10 km)"} else if(i.res>max){c="ctx";t="Regional context"} else {c="use";t="Per paddock"}
     return `<tr><td><b>${i.n}</b></td><td>${i.src}</td><td>${i.res>=1000?(i.res/1000)+" km":i.res+" m"}</td><td>${i.f}</td><td><span class="pill ${c}">${t}</span></td></tr>`}).join('');
 }
+function renderThresholds(){
+  const LBL={ndvi_alarm:"Red alert if greenness (NDVI) below",rain_rescue_mm:"Forecast rain that lowers red to caution (mm) ≥",thi_moderate:"Moderate heat stress if THI ≥",thi_severe:"Severe heat stress if THI ≥",max_image_age_days:"Image too old after (days)"};
+  thrBody.innerHTML=Object.entries(FARM.thresholds).map(([k,v])=>`<tr><td>${LBL[k]||esc(k)}</td><td><b>${v}</b></td></tr>`).join('');
+}
+const fmt=v=>v==null?"—":v;
 function renderNumbers(){
-  numBody.innerHTML=PADS.map(p=>{const d=decide(p);return `<tr><td>${p.name}</td><td>${p.ha} ha</td><td>${p.ndvi??"—"}</td><td>${p.dndvi??"—"}</td><td>${p.valid}%</td><td>${p.rain7} mm</td><td>${p.fc7} mm</td><td>${p.thi||"—"}</td><td>${p.soil||"—"}</td><td>${p.img}</td><td><span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span></td></tr>`}).join('');
+  numBody.innerHTML=FARM.paddocks.map(p=>{const d=decide(p),r=d.r;return `<tr><td>${esc(p.name)}</td><td>${p.area_ha} ha</td><td>${p.records.length}</td><td>${r?r.image_date:"—"}</td><td>${fmt(r?.ndvi_mean)}</td><td>${fmt(r?.ndvi_delta_15d)}</td><td>${r?Math.round(r.valid_pixels_pct)+"%":"—"}</td><td>${mm(r?.rain_7d_mm)}</td><td>${mm(r?.forecast_7d_mm)}</td><td>${fmt(r?.thi_max_next_7d)}</td><td><span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span></td></tr>`}).join('');
 }
 function renderSummary(){
-  const lv=PADS.map(p=>({p,d:decide(p)}));
+  const lv=FARM.paddocks.map(p=>({p,d:decide(p)}));
   const order={bad:0,warn:1,none:2,ok:3};
   lv.sort((a,b)=>order[a.d.lvl]-order[b.d.lvl]);
   const bad=lv.filter(x=>x.d.lvl==='bad'||x.d.lvl==='warn'), none=lv.filter(x=>x.d.lvl==='none');
   const icon=bad.length?ICON[bad[0].d.lvl]:ICON.ok, color=bad.length?COLORS[bad[0].d.lvl]:COLORS.ok;
-  const head=!PADS.length?"No paddocks yet":bad.length?`${bad.length} of ${PADS.length} paddocks need attention`:"All paddocks are fine";
-  const sub=bad.length?`Start with ${esc(bad[0].p.name)}: ${bad[0].d.reason}`:(none.length?`${none.length} paddock(s) without a clear image.`:"Nothing to do today.");
+  const n=FARM.paddocks.length;
+  const head=!n?"No paddocks yet":bad.length?`${bad.length} of ${n} paddocks need attention`:"All paddocks with data are fine";
+  const sub=bad.length?`Start with ${esc(bad[0].p.name)}: ${bad[0].d.reason}`:(none.length?`${none.length} paddock(s) without a clear image or data.`:"Nothing to do today.");
   farmSummary.innerHTML=`<div style="background:${color};border-radius:12px;padding:8px;display:grid;place-items:center">${icon}</div><div><div class="big">${head}</div><div class="muted">${sub}</div></div>`;
 }
-function recompute(){drawPads();renderList();renderDetail();renderIndices();renderNumbers();renderSummary()}
+function renderBanner(){
+  const withData=FARM.paddocks.filter(p=>p.records.length).length;
+  let t='';
+  if(!withData) t='No records yet for these paddocks. Download them with <code>python scripts/build_history.py --days 365</code> (writes <code>data/records.jsonl</code>).';
+  else if(FARM.mock) t='These records are SIMULATED (mock). Run <code>python scripts/build_history.py --days 365</code> for the real Sentinel-2 and weather data.';
+  else if(withData<FARM.paddocks.length) t=`${FARM.paddocks.length-withData} paddock(s) have no records yet.`;
+  dataBanner.innerHTML=t; dataBanner.classList.toggle('hidden',!t);
+}
+function renderAll(){drawPads();renderList();renderDetail();renderNumbers();renderSummary();firstMessage()}
 function showView(v){farmer.classList.toggle('hidden',v!=='farmer');admin.classList.toggle('hidden',v!=='admin');tabFarmer.classList.toggle('on',v==='farmer');tabAdmin.classList.toggle('on',v==='admin');if(v==='farmer')setTimeout(()=>map.invalidateSize(),50)}
-function setPalette(c){document.body.classList.remove('pal-tierra','pal-cielo');if(c)document.body.classList.add(c);recompute()}
-loadFarm();
-if(!PADS.find(p=>p.id===selected)) selected=PADS[0]?.id ?? null;
-recompute();
+function setPalette(c){document.body.classList.remove('pal-tierra','pal-cielo');if(c)document.body.classList.add(c);renderAll()}
+
+async function init(){
+  renderIndices();
+  try{ FARM=await (await fetch('/api/farm')).json(); if(FARM.error) throw new Error(FARM.error); }
+  catch(e){ dataBanner.innerHTML=`Could not load the paddocks from the local server (${esc(e.message)}). Run: <code>python scripts/serve.py</code> and open http://localhost:8000`; dataBanner.classList.remove('hidden'); return; }
+  selected=FARM.paddocks[0]?.id ?? null;
+  renderThresholds(); renderBanner(); renderAll(); fitAll();
+}
+init();
 </script>
 </body>
 </html>
