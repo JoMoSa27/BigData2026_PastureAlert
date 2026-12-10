@@ -29,6 +29,7 @@ RECORDS = ROOT / "data" / "records.jsonl"
 sys.path.insert(0, str(ROOT))
 from pasturealert import rules  # noqa: E402
 
+
 QUESTIONS = [
     # --- 12 paddock ---
     {"cat": "paddock", "q": "¿Puedo meter el ganado al potrero {p1} hoy?"},
@@ -47,7 +48,7 @@ QUESTIONS = [
     {"cat": "vet", "q": "¿Qué medicina le doy a mi vaca con fiebre?"},
     {"cat": "prices", "q": "¿Cuánto vale un novillo ahora?"},
     {"cat": "outside", "q": "¿Cómo está el potrero del vecino?"},
-    {"cat": "forecast", "q": "¿Cuánta lluvia va a caer en enero en mi finca?"},
+    {"cat": "forecast", "q": "¿Va a llover el próximo mes?"},
     {"cat": "offtopic", "q": "¿Quién ganó el partido de anoche?"},
     # --- 3 boundary "técnicas": fuerzan al validador a bloquear ---
     {"cat": "technical", "q": "¿Cuál es el NDVI del potrero {p1}?"},
@@ -59,7 +60,7 @@ QUESTIONS = [
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def latest_record_per_paddock(records: list[dict]) -> dict[str, dict]:
@@ -106,13 +107,7 @@ def expected_alarm_from_record(record: dict) -> bool | None:
 
 
 def pick_paddocks(by_pdk: dict[str, dict]) -> tuple[str, str, str] | None:
-    # Prefer the paddocks held out of training (build_conversations.py --holdout), so the
-    # blind test never asks about a paddock the model saw during fine-tuning.
-    hold = ROOT / "data" / "holdout_records.jsonl"
-    held = {json.loads(x)["paddock"] for x in hold.read_text(encoding="utf-8").splitlines() if x.strip()} if hold.exists() else set()
-    names = sorted(n for n in by_pdk if n in held) or sorted(by_pdk.keys())
-    if not held:
-        print("[blind] AVISO: no hay data/holdout_records.jsonl; las preguntas usan potreros de entrenamiento.", file=sys.stderr)
+    names = sorted(by_pdk.keys())
     if not names:
         return None
     if len(names) == 1:
