@@ -389,10 +389,10 @@ function renderSummary(){
   const order={bad:0,warn:1,none:2,ok:3};
   lv.sort((a,b)=>order[a.d.lvl]-order[b.d.lvl]);
   const bad=lv.filter(x=>x.d.lvl==='bad'||x.d.lvl==='warn'), none=lv.filter(x=>x.d.lvl==='none');
-  const icon=bad.length?ICON[bad[0].d.lvl]:ICON.ok, color=bad.length?COLORS[bad[0].d.lvl]:COLORS.ok;
-  const n=FARM.paddocks.length;
-  const head=!n?"No paddocks yet":bad.length?`${bad.length} of ${n} paddocks need attention`:"All paddocks with data are fine";
-  const sub=bad.length?`Start with ${esc(bad[0].p.name)}: ${bad[0].d.reason}`:(none.length?`${none.length} paddock(s) without a clear image or data.`:"Nothing to do today.");
+  const n=FARM.paddocks.length, empty=!FARM.paddocks.some(p=>p.records.length);
+  const icon=bad.length?ICON[bad[0].d.lvl]:empty?ICON.none:ICON.ok, color=bad.length?COLORS[bad[0].d.lvl]:empty?COLORS.none:COLORS.ok;
+  const head=!n?"No paddocks yet":empty?"No data yet for your paddocks":bad.length?`${bad.length} of ${n} paddocks need attention`:"All paddocks with data are fine";
+  const sub=empty?"The satellite and weather data have not been downloaded yet.":bad.length?`Start with ${esc(bad[0].p.name)}: ${bad[0].d.reason}`:(none.length?`${none.length} paddock(s) without a clear image or data.`:"Nothing to do today.");
   farmSummary.innerHTML=`<div style="background:${color};border-radius:12px;padding:8px;display:grid;place-items:center">${icon}</div><div><div class="big">${head}</div><div class="muted">${sub}</div></div>`;
 }
 function renderBanner(){
