@@ -116,5 +116,7 @@ def test_cache_on_demand_and_fallback(tmp_path, monkeypatch):
 
 
 def test_load_paddocks():
+    # The file holds the real paddocks (contract C1), so check structure, not a fixed count.
     ps = service.load_paddocks("config/paddocks.geojson")
-    assert len(ps) == 2 and len(ps[0].polygon) == 4
+    assert ps and len({p.id for p in ps}) == len(ps)
+    assert all(len(p.polygon) >= 3 for p in ps)
