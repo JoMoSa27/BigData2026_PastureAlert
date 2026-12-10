@@ -1,0 +1,27 @@
+[project]
+name = "pasturealert"
+version = "0.1.0"
+description = "Satellite pasture alerts for Costa Rican cattle farmers, explained on Telegram"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["requests"]
+
+[project.optional-dependencies]
+satellite = ["pystac-client", "planetary-computer", "odc-stac", "rasterio", "pyproj", "shapely", "numpy"]
+model = ["torch", "transformers", "peft", "accelerate", "huggingface_hub"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["pasturealert*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]  # the formatter keeps code lines short; long message strings stay readable on one line

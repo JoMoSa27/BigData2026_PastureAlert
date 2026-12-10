@@ -1,0 +1,19 @@
+# Runtime
+requests
+# Sentinel-2 through Microsoft Planetary Computer
+pystac-client
+planetary-computer
+odc-stac
+rasterio
+pyproj
+shapely
+numpy
+# Model (training, evaluation, local inference)
+torch
+transformers
+peft
+accelerate
+huggingface_hub
+# Development
+pytest
+ruff

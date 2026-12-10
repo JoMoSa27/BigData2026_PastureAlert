@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type": "Feature", "properties": {"id": "1", "name": "Paddock 1 (example)"},
+     "geometry": {"type": "Polygon", "coordinates": [[[-84.5230, 10.4740], [-84.5190, 10.4740], [-84.5188, 10.4712], [-84.5228, 10.4710], [-84.5230, 10.4740]]]}},
+    {"type": "Feature", "properties": {"id": "2", "name": "Paddock 2 (example)"},
+     "geometry": {"type": "Polygon", "coordinates": [[[-84.5185, 10.4740], [-84.5140, 10.4740], [-84.5142, 10.4712], [-84.5183, 10.4710], [-84.5185, 10.4740]]]}}
+  ]
+}

@@ -1,0 +1,8 @@
+data/*.sqlite
+models/adapter/checkpoints/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/
