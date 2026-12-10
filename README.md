@@ -20,7 +20,7 @@ The answers come from Qwen3-0.6B fine-tuned with LoRA, trained on conversations 
 
 ## The question
 
-**Can a QLoRA-tuned local model decide when to alert a farmer and explain why?**
+**Can a LoRA-tuned local model decide when to alert a farmer and explain why?**
 
 This is the question on our pitch slide. It is the one the deliverables form asks for.
 
