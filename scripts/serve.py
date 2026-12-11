@@ -11,7 +11,8 @@ POST /api/ask    {"question": "...", "lang": "es" | "en", "paddock_id": "3" | nu
      exactly the context it was trained on. A paddock without records gets a "no data yet" answer.
 POST /api/message  {"paddock_id": "3", "date": ..., "lang": ...} -> {"message": "..."}  first chat bubble
 
-Comparing models (paddocks.html): register each GGUF model served by Ollama with --model NAME=TAG,
+Comparing models (paddocks.html): register each GGUF model with --model NAME=TAG, where TAG is an
+Ollama model name or the URL of a llama.cpp llama-server (http://127.0.0.1:8081),
     python scripts/serve.py --model base=hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0 \
                             --model es=hf.co/<user>/<repo-es>:Q8_0 --model en=hf.co/<user>/<repo-en>:Q8_0
 and add "model": NAME (or "rules") to /api/ask. Each model gets the same system prompt, context and
@@ -26,8 +27,10 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import sys
 import time
+import urllib.request
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -143,12 +146,40 @@ def rules_answer(question: str, ctx: dict | None, lang: str) -> dict:
     return {"answer": text, "kind": kind, "mode": "rules", "model": "rules", "validator_errors": []}
 
 
+def llamacpp_generate(url: str, messages: list[dict], timeout: float = 180) -> str:
+    """One answer from a GGUF model served by llama.cpp (llama-server), with model_io.GEN_SETTINGS.
+
+    Same settings as model_io.ollama_generate; enable_thinking=False goes to the Qwen3 chat template.
+    """
+    s = model_io.GEN_SETTINGS
+    body = {
+        "messages": messages,
+        "temperature": s["temperature"],
+        "top_p": s["top_p"],
+        "max_tokens": s["max_new_tokens"],
+        "seed": s["seed"],
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    req = urllib.request.Request(
+        url.rstrip("/") + "/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            reply = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001 - one readable message for the interface
+        raise RuntimeError(f"llama-server at {url} did not answer ({e}). Is it running?") from e
+    text = reply["choices"][0]["message"]["content"]
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # empty think block, if any
+
+
 def model_answer(name: str, question: str, ctx: dict | None, lang: str) -> dict:
     """One registered model's raw answer, with the validator's findings (not replaced by the template)."""
     if name == "rules":
         return rules_answer(question, ctx, lang)
     if name not in MODELS:
-        raise ValueError(f"unknown model {name!r}; start serve.py with --model {name}=<ollama tag>")
+        raise ValueError(f"unknown model {name!r}; start serve.py with --model {name}=<ollama tag or llama-server URL>")
     kind = chat.route(question)
     messages = [
         {"role": "system", "content": llm.SYSTEM_PROMPT},
@@ -156,7 +187,8 @@ def model_answer(name: str, question: str, ctx: dict | None, lang: str) -> dict:
     ]
     t0 = time.perf_counter()
     try:
-        text = model_io.ollama_generate(MODELS[name], messages)
+        tag = MODELS[name]
+        text = llamacpp_generate(tag, messages) if tag.startswith("http") else model_io.ollama_generate(tag, messages)
     except RuntimeError as e:
         return {"answer": "", "kind": kind, "mode": "error", "model": name, "error": str(e), "validator_errors": []}
     errs = message.validate(text, ctx, lang) if kind == "paddock" and ctx is not None else []
@@ -233,7 +265,8 @@ def main() -> int:
         action="append",
         default=[],
         metavar="NAME=TAG",
-        help="a GGUF model served by Ollama, e.g. base=hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0 (repeatable)",
+        help="a GGUF model: an Ollama name (base=hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0) or a llama-server URL "
+        "(es=http://127.0.0.1:8082); repeatable",
     )
     args = ap.parse_args()
     PADDOCKS, RECORDS = Path(args.paddocks), Path(args.records)
@@ -245,7 +278,7 @@ def main() -> int:
     server = ThreadingHTTPServer((args.host, args.port), partial(Handler, directory=str(ROOT / "web")))
     print(f"PastureAlert on http://{args.host}:{args.port}  (Ctrl+C to stop)")
     for name, tag in MODELS.items():
-        print(f"  model {name}: {tag} (Ollama at {model_io.OLLAMA_URL})")
+        print(f"  model {name}: {tag}" + ("" if tag.startswith("http") else f" (Ollama at {model_io.OLLAMA_URL})"))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
