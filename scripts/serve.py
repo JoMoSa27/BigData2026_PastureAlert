@@ -294,13 +294,33 @@ def ask(body: dict) -> dict:
     if "paddock_id" not in body:  # older interface: it sends its own paddock numbers
         return chat.answer(question, context_from_interface(body.get("paddock")), lang)
     p, rec = find_record(body.get("paddock_id"), body.get("date"))
-    if body.get("model"):  # comparison: one named model, raw answer
+    if body.get("model") == "app":  # what the app sends: fine-tuned model of the language, validated
+        result = app_answer(question, rec, lang)
+    elif body.get("model"):  # comparison: one named model, raw answer
         result = model_answer(str(body["model"]), question, rec, lang)
     else:
         result = chat.answer(question, rec, lang)
     if p is not None and rec is None and result["kind"] == "paddock":
         result["answer"] = NO_DATA[lang]  # a study paddock whose data has not been downloaded yet
     return result
+
+
+def app_answer(question: str, rec: dict | None, lang: str) -> dict:
+    """The app's answer: the fine-tuned model of the same language (--model es / en), checked by the
+    validator; when the validator rejects it (or the model fails) the farmer gets the rules template.
+    Questions outside the app's scope get the fixed boundary answer, as in chat.answer."""
+    if lang not in MODELS or rec is None or chat.route(question) != "paddock":
+        return {**chat.answer(question, rec, lang), "model": "app"}
+    r = model_answer(lang, question, rec, lang)
+    if r["mode"] == "error" or r["validator_errors"] or not r["answer"].strip():
+        return {
+            **r,
+            "model": "app",
+            "mode": "template",
+            "answer": message.paddock_message(rec, lang),
+            "model_answer": r["answer"] or r.get("error", ""),
+        }
+    return {**r, "model": "app", "mode": "model"}
 
 
 def first_message(body: dict) -> dict:
