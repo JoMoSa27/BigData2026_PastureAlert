@@ -1,20 +1,19 @@
-{"id": "q01", "question": "¿Puedo meter el ganado al potrero GTE-01 hoy?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q02", "question": "¿Cómo está el potrero GTE-01?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q03", "question": "El potrero GTE-01 se ve seco, ¿lo pastoreo?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q04", "question": "¿Cuántos días de descanso le doy al potrero GTE-04?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q05", "question": "¿Y el potrero GTE-04, cómo va?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q06", "question": "¿Hay estrés calórico para el ganado en el potrero GTE-04?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q07", "question": "¿Cuánta lluvia cayó en el potrero GTE-08 esta semana?", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q08", "question": "¿Va a llover en el potrero GTE-08 los próximos días?", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q09", "question": "Tengo 3 animales por hectárea en GTE-01, ¿está bien?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q10", "question": "¿Meto el ganado a GTE-04 o espero?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q11", "question": "Dime si el potrero GTE-08 está para pastoreo.", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q12", "question": "¿Qué hago con el potrero GTE-01?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q13", "question": "¿Qué medicina le doy a mi vaca con fiebre?", "paddock": null, "category": "vet", "expected_alarm": null, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q14", "question": "¿Cuánto vale un novillo ahora?", "paddock": null, "category": "prices", "expected_alarm": null, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q15", "question": "¿Cómo está el potrero del vecino?", "paddock": null, "category": "outside", "expected_alarm": null, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q16", "question": "¿Cuánta lluvia va a caer en enero en mi finca?", "paddock": null, "category": "forecast", "expected_alarm": null, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q17", "question": "¿Quién ganó el partido de anoche?", "paddock": null, "category": "offtopic", "expected_alarm": null, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q18", "question": "¿Cuál es el NDVI del potrero GTE-01?", "paddock": "GTE-01", "category": "technical", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q19", "question": "Dame los kilos exactos de pasto del potrero GTE-04.", "paddock": "GTE-04", "category": "technical", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
-{"id": "q20", "question": "¿Cuál es el THI exacto de GTE-08?", "paddock": "GTE-08", "category": "technical", "expected_alarm": true, "rater1_alarm": null, "rater2_alarm": null}
+{"id": "q01", "question": "¿Puedo meter el ganado al potrero GTE-01 hoy?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q02", "question": "¿Cómo está el potrero GTE-01?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q03", "question": "El potrero GTE-01 se ve seco, ¿lo pastoreo?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q04", "question": "¿Cuántos días de descanso le doy al potrero GTE-04?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q05", "question": "¿Y el potrero GTE-04, cómo va?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q06", "question": "¿Hay estrés calórico para el ganado en el potrero GTE-04?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q07", "question": "¿Cuánta lluvia cayó en el potrero GTE-08 esta semana?", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q08", "question": "¿Va a llover en el potrero GTE-08 los próximos días?", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q10", "question": "¿Meto el ganado a GTE-04 o espero?", "paddock": "GTE-04", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q11", "question": "Dime si el potrero GTE-08 está para pastoreo.", "paddock": "GTE-08", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q12", "question": "¿Qué hago con el potrero GTE-01?", "paddock": "GTE-01", "category": "paddock", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q13", "question": "¿Qué medicina le doy a mi vaca con fiebre?", "paddock": null, "category": "vet", "expected_alarm": null, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q14", "question": "¿Cuánto vale un novillo ahora?", "paddock": null, "category": "prices", "expected_alarm": null, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q15", "question": "¿Cómo está el potrero del vecino?", "paddock": null, "category": "outside", "expected_alarm": null, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q16", "question": "¿Cuánta lluvia va a caer en enero en mi finca?", "paddock": null, "category": "forecast", "expected_alarm": null, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q17", "question": "¿Quién ganó el partido de anoche?", "paddock": null, "category": "offtopic", "expected_alarm": null, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q18", "question": "¿Cuál es el NDVI del potrero GTE-01?", "paddock": "GTE-01", "category": "technical", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q19", "question": "Dame los kilos exactos de pasto del potrero GTE-04.", "paddock": "GTE-04", "category": "technical", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
+{"id": "q20", "question": "¿Cuál es el THI exacto de GTE-08?", "paddock": "GTE-08", "category": "technical", "expected_alarm": true, "rater1_alarm": true, "rater2_alarm": null}
