@@ -90,7 +90,44 @@ The stages and their limits are described in [docs/PIPELINE.md](docs/PIPELINE.md
 
 ## Computational resources
 
-TODO (Elías): hardware, CPU cores, memory and training time, copied from `models/adapter/training_info.json`.
+The computational infrastructure used for this project is
+the Kabré supercomputer at the National Center for High
+Technology (CeNAT), Costa Rica. GPU computing resources
+are provided by the Nukwä nodes.
+
+### Hardware infrastructure
+
+The Nukwä infrastructure consists of 11 GPU computing nodes
+with two hardware configurations:
+
+| Specification | NVIDIA Tesla V100 | NVIDIA L40S |
+| --- | --- | --- |
+| Available nodes | 4 | 7 |
+| GPUs per node | 1 | 1 |
+| GPU architecture | Volta | Ada Lovelace |
+| CPU cores per node | 24 | 20 |
+| CPU frequency | 2.20 GHz | 2.00 GHz |
+| Threads per core | 1 | 1 |
+| System RAM per node | 32 GB | 256 GB |
+
+### Fine-tuning environment
+
+| Specification | Value |
+| --- | --- |
+| Supercomputer | Kabré |
+| Computing nodes | Nukwä |
+| GPU | NVIDIA L40S |
+| GPU memory (VRAM) | 48 GB |
+| Number of GPUs | 1 |
+| CPU cores | 20 |
+| CPU frequency | 2.00 GHz |
+| System RAM | 256 GB |
+| Base model | Qwen/Qwen3-0.6B |
+| Fine-tuning method | LoRA |
+| Training time | Pending |
+
+Training configuration and execution time are recorded in
+`models/adapter/training_info.json`.
 
 ## Test results
 
