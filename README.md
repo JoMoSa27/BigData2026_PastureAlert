@@ -194,10 +194,10 @@ Full plan, contracts between parts and timeline: [docs/SCOPE_AND_PLAN.md](docs/S
 <table>
   <tr>
     <td align="center" width="20%"><img src="docs/team/josue.png" width="120" alt="Josué Morera Salas"><br><b>Josué Morera Salas</b><br>Group Leader, integration<br><sub>CNCA-CeNAT</sub><br><sub><a href="mailto:josue.morerasalas@ucr.ac.cr">josue.morerasalas@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/josue-morera-salas-197909358/">LinkedIn</a></sub></td>
-    <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub><a href="mailto:fdiaz@cenat.ac.cr">fdiaz@cenat.ac.cr</a> · <a href="https://www.linkedin.com/in/fadiaza03/">LinkedIn</a></sub></td>
     <td align="center" width="20%"><img src="docs/team/arturo.png" width="120" alt="Arturo Arrieta"><br><b>Arturo Arrieta</b><br>Model: training data and fine-tuning<br><sub>University of Costa Rica</sub><br><sub>TODO contact</sub></td>
     <td align="center" width="20%"><img src="docs/team/elias.png" width="120" alt="Elías Alvarado"><br><b>Elías Alvarado</b><br>Model: LoRA training and local inference<br><sub>Costa Rica Institute of Technology</sub><br><sub><a href="https://www.linkedin.com/in/eliasalvaradocr">LinkedIn</a></sub></td>
-    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Allan González"><br><b>Allan González</b><br>Evaluation and science checks<br><sub>University of Costa Rica</sub><br><sub>allan.gonzalezvillalobos@ucr.ac.cr</sub></td>
+    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Allan González"><br><b>Allan González</b><br>Evaluation and science checks<br><sub>University of Costa Rica</sub><br><sub><a href="mailto:allan.gonzalezvillalobos@ucr.ac.cr">allan.gonzalezvillalobos@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/calibrallan/">LinkedIn</a></sub></td>
   </tr>
 </table>
 
