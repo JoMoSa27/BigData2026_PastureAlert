@@ -27,7 +27,7 @@ paddock polygon ──► 1 Validate ──► 2 Fetch ──► 3 Summarize ─
 - **NDVI is relative, not absolute.** NDVI predicts dry biomass poorly in tropical pastures (R² = 0.25 for Brachiaria, [Bretas et al. 2021](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1133603/1/Prediction-aboveground-biomass.pdf)). The 0.40 alarm comes from the team pitch and should be replaced by each paddock's own monthly percentiles once enough history is stored.
 - **Rules come from sources.**
   - 35–60 days of rest, at most 3 days of grazing and at most 3 AU/ha come from [INTA 2022](https://www.mag.go.cr/bibliotecavirtual/L01-9818.pdf).
-  - Heat-stress levels (THI 72 and 80) come from [Ruiz-Jaramillo et al. 2019](https://www.scielo.sa.cr/pdf/am/v30n3/2215-3608-am-30-03-00733.pdf).
+  - Heat-stress levels (THI 72 and 80, applied to the mean hourly THI of the next 7 days) come from [Ruiz-Jaramillo et al. 2019](https://www.scielo.sa.cr/pdf/am/v30n3/2215-3608-am-30-03-00733.pdf).
 
 ## How to know a phase is done
 

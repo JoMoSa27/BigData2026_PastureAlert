@@ -62,7 +62,8 @@ There is one line per paddock and clear Sentinel-2 date. `scripts/build_history.
 | `valid_pixels_pct` | 0–100, % | share of the paddock free of clouds and shadows |
 | `rain_7d_mm` | mm | rain in the 7 days before the date |
 | `forecast_7d_mm` | mm | rain in the next 7 days (in history: the rain that actually fell, `forecast_is_observed: true`) |
-| `thi_max_next_7d` | THI units | maximum heat-stress index in the next 7 days |
+| `thi_max_next_7d` | THI units | maximum hourly heat-stress index in the next 7 days (shown to the model) |
+| `thi_mean_next_7d` | THI units | mean hourly heat-stress index in the next 7 days; `rules.py` compares it with 72 / 80. Not part of the model context |
 | `rule_decision` | object | `level` (green / yellow / red / grey), `grass`, `heat`, `alarm`, `reasons`, computed by `rules.py` |
 | `mock` | `true` or absent | `true` = synthetic test data, not for the final model |
 
