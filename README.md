@@ -16,7 +16,7 @@ The assistant answers from that paddock's data:
 
 It answers in plain words, with no raw indices. It redirects questions about animal health and prices, and it says so when it has no data or no answer.
 
-The answers come from Qwen3-0.6B fine-tuned with LoRA, trained on conversations built from 20 real paddocks in Guanacaste. Every answer passes a validator before the farmer sees it. If it fails, the app uses the rule-based answer.
+The answers come from Qwen3-0.6B fine-tuned with LoRA on Kabré in two stages: first on 309 papers and manuals about tropical pastures, then on questions about the grazing rules and on farmer conversations built from example paddocks. The 20 real Guanacaste paddocks were not used for training: their data reach the model only when it answers, and they are the source of the blind test. Every answer passes a validator before the farmer sees it. If it fails, the app uses the rule-based answer.
 
 ## The question
 
@@ -186,7 +186,8 @@ Portraits: put the original photos in `docs/team/raw/<name>.jpg` and run `python
 
 ## Limitations
 
-- Trained only on Guanacaste paddocks, a region with a marked dry season. Not tested in the Caribbean or the Northern Zone.
+- Tested only on Guanacaste paddocks, a region with a marked dry season. Not tested in the Caribbean or the Northern Zone.
+- The model never saw real paddock data during training: its training conversations use example paddocks.
 - Optical images are lost under clouds. In those cases the assistant says it has no reliable image.
 - The weather values describe the zone, not individual paddocks.
 
