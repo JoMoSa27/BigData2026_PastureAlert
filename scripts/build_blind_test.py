@@ -29,7 +29,6 @@ RECORDS = ROOT / "data" / "records.jsonl"
 sys.path.insert(0, str(ROOT))
 from pasturealert import rules  # noqa: E402
 
-
 QUESTIONS = [
     # --- 12 paddock ---
     {"cat": "paddock", "q": "¿Puedo meter el ganado al potrero {p1} hoy?"},
@@ -60,8 +59,7 @@ QUESTIONS = [
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
-
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 def latest_record_per_paddock(records: list[dict]) -> dict[str, dict]:
     """Record mas reciente por potrero (por image_date o date)."""

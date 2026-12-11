@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from pasturealert.sources.sentinel2 import ndvi, ndmi
+from pasturealert.sources.sentinel2 import ndmi, ndvi
 
 
 @pytest.mark.parametrize(
