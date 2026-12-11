@@ -137,8 +137,8 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path not in routes:
             self.send_error(404)
             return
-        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        self._reply(lambda: routes[self.path](body))
+        raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self._reply(lambda: routes[self.path](json.loads(raw or b"{}")))  # bad JSON -> error reply
 
     def _reply(self, make):
         try:
