@@ -41,7 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pasturealert import chat, geo, llm, message, model_io, rules, service  # noqa: E402
+from pasturealert import bot_like, chat, geo, llm, message, model_io, rules, service  # noqa: E402
 
 PADDOCKS = ROOT / "config" / "paddocks.geojson"
 RECORDS = ROOT / "data" / "records.jsonl"
@@ -294,7 +294,11 @@ def ask(body: dict) -> dict:
     if "paddock_id" not in body:  # older interface: it sends its own paddock numbers
         return chat.answer(question, context_from_interface(body.get("paddock")), lang)
     p, rec = find_record(body.get("paddock_id"), body.get("date"))
-    if body.get("model") == "app":  # what the app sends: fine-tuned model of the language, validated
+    if body.get("model") == "bot":  # like Arturo's Telegram bot: routes, training templates, validators
+        url = lambda k: MODELS.get(k) if str(MODELS.get(k, "")).startswith("http") else None  # noqa: E731
+        result = bot_like.answer(question, rec, lang, url(lang), url("base"))
+        result.update(kind=result["route"], mode=result["origin"], model="bot")
+    elif body.get("model") == "app":  # what the app sends: fine-tuned model of the language, validated
         result = app_answer(question, rec, lang)
     elif body.get("model"):  # comparison: one named model, raw answer
         result = model_answer(str(body["model"]), question, rec, lang)

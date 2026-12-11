@@ -283,7 +283,7 @@ const T={
   padsNote:"Los 20 potreros de estudio en Guanacaste. Haga clic en uno en el mapa o en la lista; con ← → del teclado pasa al anterior o al siguiente.",
   imgDate:"Fecha de la imagen",latest:"(última)",noImages:"sin imágenes aún",todoH:"Qué hacer esta semana",sparkH:"Verdor durante el año",
   askThis:"💬 Preguntar sobre este potrero",paddock:"Potrero",winsH:"Quién responde",
-  winsNote:"Cada ventana responde en su idioma: el modelo ajustado en español, en español; el de inglés, en inglés. Los botones envían la misma pregunta traducida a cada ventana, y cada ventana tiene su propio cuadro para escribir.",
+  winsNote:"«PastureAlert (como el bot)» responde igual que el bot de Telegram: el nivel lo ponen las reglas, el modelo ajustado solo recibe preguntas con la forma del entrenamiento y un validador revisa cada respuesta. Active las otras ventanas para comparar con los modelos sin protección. Cada ventana responde en su idioma; los botones envían la pregunta traducida a cada una.",
   fair:"Una ventana después de la otra (tiempos comparables)",askAll:"Preguntar a todas:",
   chatNote:"Las respuestas usan el potrero y la fecha de imagen elegidos. Las preguntas sobre salud animal, precios, otras zonas o el futuro lejano se redirigen.",
   blind:"prueba ciega: no se usó para entrenar",clearImgs:n=>`${n} imágenes claras`,
@@ -306,7 +306,9 @@ const T={
   sumNoDataSub:"Todavía no se han descargado los datos de satélite y clima.",sumStart:(p,r)=>`Empiece por ${p}: ${r}`,sumGrey:n=>`${n} potrero(s) sin imagen clara.`,sumNothing:"Nada que hacer hoy.",
   QUICKL:{what:"¿Qué hago?",rain:"¿Va a llover?",heat:"¿Hace mucho calor?",graze:"¿Puedo meter el ganado?"},
   answersIn:{es:"Responde en español",en:"Responde en inglés"},langOf:"Idioma de la pregunta",
-  desc:{base:"Qwen3-0.6B sin ajuste",es:"ajustado con datos en español",en:"ajustado con datos en inglés",rules:"plantilla de reglas, sin modelo",app:"lo que recibe el ganadero: modelo ajustado + validador"},
+  desc:{base:"Qwen3-0.6B sin ajuste, respuesta cruda",es:"ajustado en español, respuesta cruda",en:"ajustado en inglés, respuesta cruda",rules:"plantilla de reglas, sin modelo",app:"modelo ajustado + validador",bot:"igual que el bot de Telegram: reglas + modelo v2 con las plantillas del entrenamiento + validador"},
+  botL:"PastureAlert (como el bot)",botRejected:"⚠ El validador rechazó al modelo (respondieron las reglas): ",modelSaidBot:"Lo que recibió y dijo el modelo",
+  route:{fixed:"texto fijo",value:"valor de la pregunta → modelo v2",tuned:"pregunta sobre el potrero → modelo v2",conversa:"conversación → Qwen3 base con las reglas",no_data:"sin datos"},
   rulesL:"Reglas (sin modelo)",appL:"App (respuesta validada)",typeQ:{es:"Escriba su pregunta…",en:"Type your question…"},
   writing:s=>`… escribiendo (${s} s)`,waiting:"⏳ esperando su turno…",noAnswer:"Sin respuesta.",validator:"⚠ Validador: ",
   appModel:l=>`modelo ajustado ${l.toUpperCase()} · pasó el validador ✓`,appTemplate:"plantilla de reglas: el modelo no pasó el validador",appRules:"reglas",modelSaid:"Lo que dijo el modelo",
@@ -321,7 +323,7 @@ const T={
   padsNote:"The 20 study paddocks in Guanacaste. Click one on the map or in the list; ← → on the keyboard moves to the previous or next one.",
   imgDate:"Image date",latest:"(latest)",noImages:"no images yet",todoH:"What to do this week",sparkH:"Greenness over the year",
   askThis:"💬 Ask about this paddock",paddock:"Paddock",winsH:"Who answers",
-  winsNote:"Each window answers in its own language: the model fine-tuned in Spanish answers in Spanish, the English one in English. The buttons send the same question, translated, to every window, and each window has its own box to type in.",
+  winsNote:"“PastureAlert (like the bot)” answers like the Telegram bot: the rules set the level, the fine-tuned model only gets questions shaped like its training data, and a validator checks every answer. Turn on the other windows to compare with the unprotected models. Each window answers in its own language; the buttons send the question translated to each one.",
   fair:"One window after another (comparable times)",askAll:"Ask all:",
   chatNote:"Answers use the selected paddock and image date. Questions about animal health, prices, other areas or the far future are redirected.",
   blind:"blind test: not used in training",clearImgs:n=>`${n} clear images`,
@@ -344,7 +346,9 @@ const T={
   sumNoDataSub:"The satellite and weather data have not been downloaded yet.",sumStart:(p,r)=>`Start with ${p}: ${r}`,sumGrey:n=>`${n} paddock(s) without a clear image.`,sumNothing:"Nothing to do today.",
   QUICKL:{what:"What should I do?",rain:"Will it rain?",heat:"Is it too hot?",graze:"Can I graze it?"},
   answersIn:{es:"Answers in Spanish",en:"Answers in English"},langOf:"Question language",
-  desc:{base:"Qwen3-0.6B, not fine-tuned",es:"fine-tuned on Spanish data",en:"fine-tuned on English data",rules:"rules template, no model",app:"what the farmer gets: fine-tuned model + validator"},
+  desc:{base:"Qwen3-0.6B, not fine-tuned, raw answer",es:"fine-tuned in Spanish, raw answer",en:"fine-tuned in English, raw answer",rules:"rules template, no model",app:"fine-tuned model + validator",bot:"same as the Telegram bot: rules + v2 model with the training templates + validator"},
+  botL:"PastureAlert (like the bot)",botRejected:"⚠ The validator rejected the model (the rules answered): ",modelSaidBot:"What the model received and said",
+  route:{fixed:"fixed text",value:"value in the question → v2 model",tuned:"paddock question → v2 model",conversa:"conversation → Qwen3 base with the rules",no_data:"no data"},
   rulesL:"Rules (no model)",appL:"App (validated answer)",typeQ:{es:"Escriba su pregunta…",en:"Type your question…"},
   writing:s=>`… writing (${s} s)`,waiting:"⏳ waiting for its turn…",noAnswer:"No answer.",validator:"⚠ Validator: ",
   appModel:l=>`fine-tuned ${l.toUpperCase()} model · passed the validator ✓`,appTemplate:"rules template: the model failed the validator",appRules:"rules",modelSaid:"What the model said",
@@ -512,11 +516,13 @@ function choice(lang){ const p=pad(selected), r=rec(p); return {paddock_id:selec
 function bubble(log,text,mine){ const d=document.createElement('div'); d.className='msg'+(mine?' me':''); d.textContent=text; log.appendChild(d); return d; }
 // key: model name in serve.py ("base", "es", "en"), "rules" or "app". Fine-tuned models keep their language.
 let WINS=[];
-function winLabel(w){ return w.key==='rules'?t('rulesL'):w.key==='app'?t('appL'):w.label; }
+function winLabel(w){ return w.key==='rules'?t('rulesL'):w.key==='bot'?t('botL'):w.key==='app'?t('appL'):w.label; }
 function initWins(){
   const llms=(FARM.models||[]).filter(m=>m.name!=='rules');
-  WINS=[...llms.map(m=>({key:m.name,label:m.label,lang:['es','en'].includes(m.name)?m.name:'es',fixed:['es','en'].includes(m.name),on:true})),
-        {key:'rules',lang:'es',fixed:false,on:!llms.length},{key:'app',lang:'es',fixed:false,on:false}];
+  // Main window: like the Telegram bot. The raw models and the rules are there to compare (off by default).
+  WINS=[{key:'bot',lang:LANG,fixed:false,on:true},
+        ...llms.map(m=>({key:m.name,label:m.label,lang:['es','en'].includes(m.name)?m.name:'es',fixed:['es','en'].includes(m.name),on:false})),
+        {key:'rules',lang:LANG,fixed:false,on:false}];
   WINS.forEach(w=>{
     w.el=document.createElement('div'); w.el.className='win';
     w.el.innerHTML=`<div class="win-head"><div class="avatar"></div><div class="wh"><b class="name"></b><span class="muted desc"></span><span class="muted usage"></span></div><div class="lang"></div></div><div class="chatlog"></div>
@@ -557,14 +563,14 @@ async function answer(w,q,b){
     const data=await post('/api/ask',{question:q,...choice(w.lang),model:w.key});
     clearInterval(tick); b.textContent='';
     const h=document.createElement('span'); h.className='who';
-    const how=w.key!=='app'?null:data.mode==='model'?t('appModel',w.lang):data.mode==='template'?t('appTemplate'):t('appRules');
+    const how=w.key==='bot'?t('route')[data.route]:w.key!=='app'?null:data.mode==='model'?t('appModel',w.lang):data.mode==='template'?t('appTemplate'):t('appRules');
     h.textContent=[how,data.seconds!=null?`${data.seconds} s`:null,data.tokens?`${data.tokens} tokens`:null,data.tokens_per_s?`${data.tokens_per_s} tokens/s`:null].filter(Boolean).join(' · ')||winLabel(w);
     b.appendChild(h);
     b.appendChild(document.createTextNode(data.error&&w.key!=='app'?`⚠ ${data.error}`:(data.answer||t('noAnswer'))));
     if(data.validator_errors&&data.validator_errors.length){
-      const x=document.createElement('span'); x.className='warn'; x.textContent=t('validator')+data.validator_errors.join('; '); b.appendChild(x);
+      const x=document.createElement('span'); x.className='warn'; x.textContent=(w.key==='bot'?t('botRejected'):t('validator'))+data.validator_errors.join('; '); b.appendChild(x);
     }
-    if(data.model_answer){ const det=document.createElement('details'); det.innerHTML=`<summary>${esc(t('modelSaid'))}</summary>`; det.appendChild(document.createTextNode(data.model_answer)); b.appendChild(det); }
+    if(data.model_answer){ const det=document.createElement('details'); det.innerHTML=`<summary>${esc(w.key==='bot'?t('modelSaidBot'):t('modelSaid'))}</summary>`; det.appendChild(document.createTextNode(data.model_answer)); b.appendChild(det); }
   }catch(e){ clearInterval(tick); b.textContent=t('offline'); }
 }
 async function askWin(w,q){ bubble(w.log,q,true); await answer(w,q,bubble(w.log,'…',false)); }
@@ -611,7 +617,7 @@ function renderSystem(s){
   s.processes.forEach(p=>{ h+=`<div class="mrow"><span>${esc(name(p))}</span>${meter(p.cpu_pct/s.cores)}<span>${p.running?`${ncores(p.cpu_pct)} ${t('cores')} · ${gb(p.ram_mb)}`:t('notRunning')}</span></div>`; });
   machine.innerHTML=h;
   WINS.forEach(w=>{
-    const k=w.key==='rules'?'server':w.key==='app'?w.lang:w.key, p=s.processes.find(x=>x.name===k);
+    const k=w.key==='rules'?'server':(w.key==='app'||w.key==='bot')?w.lang:w.key, p=s.processes.find(x=>x.name===k);
     w.usage.textContent=!p?'':p.running?t('usageWin',ncores(p.cpu_pct),s.cores,gb(p.ram_mb)):t('notRunning');
   });
 }
