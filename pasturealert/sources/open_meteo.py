@@ -77,6 +77,9 @@ def summarize(raw: dict, today: dt.date | None = None) -> dict:
         "et0_7d_mm": total(et0, past),
         "thi_max_7d": round(max(thi_past), 1) if thi_past else None,
         "thi_max_next_7d": round(max(thi_future), 1) if thi_future else None,
+        # Mean of the hourly THI: what rules.py compares with the 72/80 levels. The hourly
+        # maximum of a week passes 80 almost every week in Guanacaste, so it cannot separate weeks.
+        "thi_mean_next_7d": round(sum(thi_future) / len(thi_future), 1) if thi_future else None,
     }
 
 

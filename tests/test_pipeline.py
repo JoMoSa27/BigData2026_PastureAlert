@@ -120,3 +120,14 @@ def test_load_paddocks():
     ps = service.load_paddocks("config/paddocks.geojson")
     assert ps and len({p.id for p in ps}) == len(ps)
     assert all(len(p.polygon) >= 3 for p in ps)
+
+
+def test_heat_uses_mean_thi_when_present():
+    # The hourly maximum of a week is ~5 units above the mean; the 72/80 levels apply to the mean.
+    rec = {
+        "sentinel2": {"reliable": True, "ndvi_mean": 0.6},
+        "weather": {"thi_max_next_7d": 83, "thi_mean_next_7d": 77},
+    }
+    assert rules.decide(rec, 2)["heat"] == "yellow"
+    rec["weather"]["thi_mean_next_7d"] = None  # older records without the mean: fall back to the maximum
+    assert rules.decide(rec, 2)["heat"] == "red"

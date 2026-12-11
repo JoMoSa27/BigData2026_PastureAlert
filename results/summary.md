@@ -6,5 +6,5 @@
 
 | | pred=no | pred=si |
 |---|---|---|
-| real=no | 0 | 0 |
-| real=si | 0 | 14 |
+| real=no | 14 | 0 |
+| real=si | 0 | 0 |

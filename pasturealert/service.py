@@ -123,5 +123,6 @@ def model_context(rec: dict) -> dict:
         "rain_7d_mm": wx.get("rain_7d_mm"),
         "forecast_7d_mm": wx.get("forecast_7d_mm"),
         "thi_max_next_7d": wx.get("thi_max_next_7d"),
+        "thi_mean_next_7d": wx.get("thi_mean_next_7d"),  # used by rules.py; not part of the model context
         "rule_decision": rec["decision"],
     }

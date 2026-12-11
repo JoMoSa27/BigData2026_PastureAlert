@@ -42,6 +42,7 @@ def make_context(name: str, date: str, s2: dict, wx: dict, image_age_days: int =
         "rain_7d_mm": wx.get("rain_7d_mm"),
         "forecast_7d_mm": wx.get("forecast_7d_mm"),
         "thi_max_next_7d": wx.get("thi_max_next_7d"),
+        "thi_mean_next_7d": wx.get("thi_mean_next_7d"),  # used by rules.py; not part of the model context
         "forecast_is_observed": wx.get("forecast_is_observed", False),
         "rule_decision": rules.decide(rec, image_age_days),
     }
@@ -105,7 +106,14 @@ def mock_history(paddock: service.Paddock, n: int, rng: random.Random) -> list[d
         }
         if reliable:
             prev = ndvi
-        wx = {"rain_7d_mm": rain, "forecast_7d_mm": fc, "thi_max_next_7d": thi, "forecast_is_observed": True}
+        # mock: the weekly mean runs about 5.5 THI units below the weekly hourly maximum (real 2026 records)
+        wx = {
+            "rain_7d_mm": rain,
+            "forecast_7d_mm": fc,
+            "thi_max_next_7d": thi,
+            "thi_mean_next_7d": round(thi - 5.5, 1),
+            "forecast_is_observed": True,
+        }
         ctx = make_context(paddock.name, str(day), s2, wx)
         ctx["mock"] = True
         out.append(ctx)
