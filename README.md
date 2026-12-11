@@ -28,7 +28,7 @@ This is the question on our pitch slide. It is the one the deliverables form ask
 
 ![PastureAlert pitch slide](docs/pitch_slide.png)
 
-Original pitch (Fabián Díaz Sánchez). Since the pitch, the scope changed: Telegram was replaced by a local web app with a free-text chat, and the 0.40 NDVI alarm is an example rule (see [Grazing rules](#grazing-rules-and-their-sources)).
+Pitch proposed by Fabián Díaz Sánchez, updated to what the team built: the rules set each paddock's level and the fine-tuned model explains it, in a local web app and a Telegram bot. The 0.40 NDVI alarm is an example rule (see [Grazing rules](#grazing-rules-and-their-sources)).
 
 ## How it works
 
