@@ -66,7 +66,7 @@ The stages and their limits are described in [docs/PIPELINE.md](docs/PIPELINE.md
 | Rule | Source |
 | --- | --- |
 | Graze at most 3 days (ideally 1); rest 35–60 days depending on the grass; at most 3 AU/ha | [INTA 2022](https://www.mag.go.cr/bibliotecavirtual/L01-9818.pdf) |
-| Heat stress: THI 72–79 moderate, 80–89 severe; THI = (1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26) | [Ruiz-Jaramillo et al. 2019](https://www.scielo.sa.cr/pdf/am/v30n3/2215-3608-am-30-03-00733.pdf) |
+| Heat stress: THI 72–79 moderate, 80–89 severe, applied to the **mean hourly THI of the next 7 days** (the hourly maximum was above 80 in 86% of the real records); THI = (1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26) | [Ruiz-Jaramillo et al. 2019](https://www.scielo.sa.cr/pdf/am/v30n3/2215-3608-am-30-03-00733.pdf) |
 | Alarm if NDVI is below 0.40 | Example rule from the team pitch. To be replaced by each paddock's own monthly percentiles: Costa Rica has no official NDVI threshold for pastures. |
 
 ## Dataset

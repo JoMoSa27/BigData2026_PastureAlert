@@ -20,14 +20,20 @@ def decide(rec: dict, image_age_days: int | None, t: dict = THRESHOLDS) -> dict:
     reasons = []
     sat = rec.get("sentinel2", {})
     wx = rec.get("weather", {})
-    thi = wx.get("thi_max_next_7d")
+    # Heat stress uses the MEAN hourly THI of the next 7 days (team decision, 2026-12-11).
+    # With the hourly maximum, 86% of the real records were "severe" and no paddock was ever green:
+    # the hottest hour of a Guanacaste week is almost always above 80. Older records without the
+    # mean fall back to the maximum.
+    thi = wx.get("thi_mean_next_7d")
+    if thi is None:
+        thi = wx.get("thi_max_next_7d")
 
     if thi is not None and thi >= t["thi_severe"]:
         heat = "red"
-        reasons.append(f"THI {thi} >= {t['thi_severe']} (severe heat stress)")
+        reasons.append(f"mean THI {thi} >= {t['thi_severe']} (severe heat stress)")
     elif thi is not None and thi >= t["thi_moderate"]:
         heat = "yellow"
-        reasons.append(f"THI {thi} >= {t['thi_moderate']} (moderate heat stress)")
+        reasons.append(f"mean THI {thi} >= {t['thi_moderate']} (moderate heat stress)")
     else:
         heat = "green"
 
