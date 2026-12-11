@@ -9,6 +9,7 @@ POST /api/ask    {"question": "...", "lang": "es" | "en", "paddock_id": "3" | nu
   -> {"answer": "...", "kind": "paddock" | "vet" | ..., "mode": "model" | "rules", "validator_errors": [...]}
      The server looks up the record itself (latest date if "date" is missing), so the model gets
      exactly the context it was trained on. A paddock without records gets a "no data yet" answer.
+GET  /api/system   CPU and memory of the machine and of each model process (Linux /proc)
 POST /api/message  {"paddock_id": "3", "date": ..., "lang": ...} -> {"message": "..."}  first chat bubble
 
 Comparing models (paddocks.html): register each GGUF model with --model NAME=TAG, where TAG is an
@@ -27,9 +28,11 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -95,6 +98,78 @@ def load_farm(paddocks_path: Path | None = None, records_path: Path | None = Non
     }
 
 
+_CPU_PREV: dict[str, tuple[float, float]] = {}  # key -> (busy seconds, wall time) at the last call
+
+
+def _cpu_pct(key: str, busy: float, cores: int = 1) -> float | None:
+    """CPU use since the previous call, in % of `cores` cores."""
+    now = time.monotonic()
+    prev = _CPU_PREV.get(key)
+    _CPU_PREV[key] = (busy, now)
+    if prev is None or now <= prev[1]:
+        return None
+    return round(100 * (busy - prev[0]) / (now - prev[1]) / cores, 1)
+
+
+def _proc_usage(pid: int) -> tuple[float, int]:
+    """(CPU seconds used, resident memory in MB) of one process, from /proc."""
+    tick = os.sysconf("SC_CLK_TCK")
+    fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+    busy = (int(fields[11]) + int(fields[12])) / tick  # utime + stime
+    rss = next(int(x.split()[1]) for x in Path(f"/proc/{pid}/status").read_text().splitlines() if x.startswith("VmRSS"))
+    return busy, rss // 1024
+
+
+def _llama_pids() -> dict[int, int]:
+    """port -> pid of every running llama-server, read from the process command lines."""
+    out = {}
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            args = (d / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if args and args[0].endswith(b"llama-server") and b"--port" in args:
+            out[int(args[args.index(b"--port") + 1])] = int(d.name)
+    return out
+
+
+def system_usage() -> dict:
+    """How hard the machine running the models is working: whole machine and each model process."""
+    if not Path("/proc/stat").exists():
+        return {"available": False}
+    cores = os.cpu_count() or 1
+    cpu = [int(x) for x in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
+    tick = os.sysconf("SC_CLK_TCK")
+    busy_all = (sum(cpu) - cpu[3] - cpu[4]) / tick  # everything but idle and iowait
+    mem = {x.split(":")[0]: int(x.split()[1]) for x in Path("/proc/meminfo").read_text().splitlines()}
+    total, avail = mem["MemTotal"] // 1024, mem["MemAvailable"] // 1024
+    procs = [{"name": "server", "label": "Web server (serve.py)", "pid": os.getpid()}]
+    pids = _llama_pids()
+    for name, tag in MODELS.items():
+        port = urllib.parse.urlparse(tag).port if tag.startswith("http") else None
+        procs.append({"name": name, "label": MODEL_LABELS.get(name, name), "pid": pids.get(port)})
+    for p in procs:
+        if p["pid"] is None:
+            p.update(cpu_pct=None, ram_mb=None, running=False)
+            continue
+        try:
+            busy, rss = _proc_usage(p["pid"])
+            p.update(cpu_pct=_cpu_pct(f"pid{p['pid']}", busy), ram_mb=rss, running=True)
+        except (OSError, StopIteration, ValueError):
+            p.update(cpu_pct=None, ram_mb=None, running=False)
+    return {
+        "available": True,
+        "cores": cores,
+        "cpu_pct": _cpu_pct("all", busy_all, cores),
+        "load_1min": round(os.getloadavg()[0], 2),
+        "ram_total_mb": total,
+        "ram_used_mb": total - avail,
+        "processes": procs,
+    }
+
+
 def find_record(paddock_id: str | None, date: str | None) -> tuple[dict | None, dict | None]:
     """(paddock, record) for the farmer's choice; the latest record when no date is given."""
     if paddock_id is None:
@@ -146,6 +221,9 @@ def rules_answer(question: str, ctx: dict | None, lang: str) -> dict:
     return {"answer": text, "kind": kind, "mode": "rules", "model": "rules", "validator_errors": []}
 
 
+LAST_TIMINGS: dict[str, dict] = {}  # llama-server URL -> token counts of its last answer
+
+
 def llamacpp_generate(url: str, messages: list[dict], timeout: float = 180) -> str:
     """One answer from a GGUF model served by llama.cpp (llama-server), with model_io.GEN_SETTINGS.
 
@@ -171,6 +249,12 @@ def llamacpp_generate(url: str, messages: list[dict], timeout: float = 180) -> s
     except Exception as e:  # noqa: BLE001 - one readable message for the interface
         raise RuntimeError(f"llama-server at {url} did not answer ({e}). Is it running?") from e
     text = reply["choices"][0]["message"]["content"]
+    t = reply.get("timings") or {}
+    LAST_TIMINGS[url] = {
+        "tokens": t.get("predicted_n"),
+        "tokens_per_s": round(t["predicted_per_second"], 1) if t.get("predicted_per_second") else None,
+        "prompt_tokens": t.get("prompt_n"),
+    }
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # empty think block, if any
 
 
@@ -192,7 +276,9 @@ def model_answer(name: str, question: str, ctx: dict | None, lang: str) -> dict:
     except RuntimeError as e:
         return {"answer": "", "kind": kind, "mode": "error", "model": name, "error": str(e), "validator_errors": []}
     errs = message.validate(text, ctx, lang) if kind == "paddock" and ctx is not None else []
+    speed = LAST_TIMINGS.get(tag, {}) if tag.startswith("http") else {}
     return {
+        **speed,
         "answer": text,
         "kind": kind,
         "mode": "model",
@@ -227,6 +313,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):  # noqa: N802 - name required by http.server
         if self.path == "/api/farm":
             self._reply(lambda: load_farm())
+        elif self.path == "/api/system":
+            self._reply(system_usage)
         else:
             super().do_GET()
 

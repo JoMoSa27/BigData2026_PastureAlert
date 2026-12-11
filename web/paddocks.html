@@ -33,40 +33,65 @@
   .design select{padding:8px;border-radius:10px;border:0}
 
   main{padding:18px 20px;max-width:1400px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:minmax(320px,1.2fr) minmax(320px,1fr) 340px;gap:18px}
-  @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+  .step{margin-bottom:18px}
+  .step h2{font-size:22px}
+  .maprow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+  @media (max-width:1000px){.maprow{grid-template-columns:1fr}}
+  .mapwrap{position:relative}
+  .mapwrap:fullscreen{background:#000}
+  .mapwrap:fullscreen #map{height:100vh!important;border-radius:0}
+  .padside{display:flex;flex-direction:column;min-height:0}
+  .padside .btnrow{margin-top:0}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:6px}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+  .askbar{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .askbar select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
+  .msg.first{background:#EEF3EA;border:1px solid var(--line);margin:6px 0 4px;font-size:17px}
+  .windows{display:grid;gap:14px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));margin-top:12px;align-items:start}
+  @media (max-width:1000px){.windows{grid-template-columns:1fr}}
+  .win{background:#e9edf0;border-radius:18px;padding:12px;border:1px solid var(--line)}
+  .win-head{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:10px}
+  .win-head .usage{font-size:13px}
+  .win .chatlog{min-height:90px}
+  .machine{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+  .machine h3{margin:0 0 6px;font-size:16px}
+  .mrow{display:grid;grid-template-columns:200px minmax(0,1fr) 170px;gap:10px;align-items:center;margin:4px 0}
+  @media (max-width:700px){.mrow{grid-template-columns:1fr}}
+  .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--primary);transition:width .5s}
+  .meter.ram i{background:var(--accent)}
   .card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px;border:1px solid var(--line)}
   h2{font-size:20px;margin:0 0 10px}
   h3{font-size:17px;margin:14px 0 8px}
   .muted{color:var(--muted)}
-  #map{height:430px;border-radius:12px;z-index:0}
+  #map{height:62vh;min-height:420px;border-radius:12px;z-index:0}
+  #map.tall{height:86vh}
   .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
   .btn{border:2px solid var(--primary);background:var(--card);color:var(--primary);font:inherit;font-weight:700;padding:10px 14px;border-radius:12px;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:8px}
   .btn.primary{background:var(--primary);color:#fff}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .paddocks{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-  .pad{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;background:var(--card);font:inherit;text-align:left;color:inherit;min-height:56px}
+  .pad{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;background:var(--card);font:inherit;text-align:left;color:inherit;min-height:56px}
   .pad.sel{border-color:var(--primary)}
   .badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff;font-size:14px;white-space:nowrap}
   .b-ok{background:var(--ok)} .b-warn{background:var(--warn)} .b-bad{background:var(--bad)} .b-none{background:var(--none)}
   .status{display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;color:#fff;margin-bottom:12px}
   .status .big{font-size:24px;font-weight:700}
   .status svg{width:48px;height:48px;flex:none}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
   .tile{border:1px solid var(--line);border-radius:12px;padding:12px}
   .tile .lbl{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
   .tile .val{font-size:26px;font-weight:700;margin-top:2px}
-  .tile .note{font-size:14px}
+  .tile .note{font-size:15px}
+  .tile .num{font-size:13px;color:var(--muted);margin-top:4px}
   .bar{height:10px;border-radius:6px;background:linear-gradient(90deg,#C62828,#E0A526 40%,#2E7D32 70%);position:relative;margin-top:8px}
   .bar i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px}
   ol.todo{padding-left:22px;margin:6px 0} ol.todo li{margin:6px 0}
-  .phone{background:#e9edf0;border-radius:28px;padding:14px;border:8px solid #1d2329;max-width:340px;margin:0 auto}
-  .tg-head{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:10px}
   .avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);display:grid;place-items:center;color:#fff;font-weight:700}
-  .msg{background:#fff;border-radius:14px 14px 14px 4px;padding:12px;font-size:16px;line-height:1.4;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+  .msg{background:#fff;border-radius:14px 14px 14px 4px;padding:12px;font-size:16px;line-height:1.5;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1)}
   .msg .time{display:block;text-align:right;font-size:12px;color:#8a949c;margin-top:6px}
-  .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-  .quick button{border:0;background:#fff;border-radius:10px;padding:10px;font:inherit;font-size:14px;color:#2b7bb9;font-weight:700;cursor:pointer}
+  .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+  .quick button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-size:14px;color:#2b7bb9;font-weight:700;cursor:pointer}
   .src{font-size:13px;color:var(--muted);margin-top:8px}
   table{width:100%;border-collapse:collapse;font-size:15px}
   th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -85,7 +110,7 @@
   textarea{width:100%;font:inherit;font-size:15px;min-height:110px;border-radius:10px;border:1px solid var(--line);padding:8px}
   .hint{background:#FFF8E6;border:1px solid #F1D79B;color:#5A4300;padding:10px 12px;border-radius:12px;font-size:15px;margin:8px 0;display:none}
   .hidden{display:none}
-  .chatlog{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+  .chatlog{display:flex;flex-direction:column;gap:8px}  /* grows with the answers: no inner scroll bar */
   .msg.me{align-self:flex-end;background:#DCF8C6;border-radius:14px 14px 4px 14px}
   .ask{display:flex;gap:6px;margin-top:8px}
   .ask input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);min-height:48px}
@@ -98,7 +123,7 @@
   .summary{display:flex;gap:14px;align-items:center;margin-bottom:18px}
   .summary .big{font-size:22px;font-weight:700}
   .summary svg{width:40px;height:40px;display:block}
-  .pads-scroll{max-height:330px;overflow-y:auto;padding-right:4px}
+  .pads-scroll{flex:1;max-height:calc(62vh - 60px);min-height:200px;overflow-y:auto;padding-right:4px}
   .datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
   .datebar select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
   .banner{background:#FFF8E6;border:1px solid #F1D79B;color:#5A4300;padding:10px 12px;border-radius:12px;font-size:15px;margin:0 0 14px}
@@ -135,51 +160,60 @@
 <section id="farmer">
   <!-- Owner view: the whole farm in one line, worst paddock first -->
   <div class="card summary" id="farmSummary"></div>
-  <div class="grid">
-    <div class="card">
-      <h2>1. Choose your paddock</h2>
-      <div id="map" aria-label="Map of the study paddocks"></div>
-      <div class="btnrow">
-        <button class="btn" onclick="fitAll()">🗺️ All paddocks</button>
-        <button class="btn" onclick="toggleBase()">🛰️ Satellite / Streets</button>
-      </div>
-      <div class="paddocks pads-scroll" id="padList"></div>
-      <p class="src">The 20 study paddocks in Guanacaste (<code>config/paddocks.geojson</code>). Only these paddocks have satellite and weather data, so only they can be asked about.</p>
-    </div>
 
-    <div class="card" id="detail">
-      <h2 id="dTitle">2. Paddock status</h2>
-      <div class="datebar"><label for="dateSel"><b>Image date</b></label><select id="dateSel" onchange="selectDate(this.value)"></select><span class="muted" id="dateNote" style="font-size:14px"></span></div>
-      <div id="dStatus"></div>
-      <div class="tiles" id="dTiles"></div>
-      <h3>What to do this week</h3>
-      <ol class="todo" id="dTodo"></ol>
-      <h3>Greenness, all clear images</h3>
-      <svg id="spark" viewBox="0 0 320 90" width="100%" height="90" role="img" aria-label="Greenness trend"></svg>
-      <div class="src" id="dSrc"></div>
-    </div>
-
-    <div class="card">
-      <h2>3. Ask PastureAlert</h2><div class="field" style="margin-top:0"><label for="lang">Language</label><select id="lang" onchange="msgLang=this.value;renderAll()" style="font:inherit;padding:6px;border-radius:8px"><option value="es">Español</option><option value="en">English</option></select></div>
-      <div class="field" style="margin-top:0"><label for="modelSel">Model</label><select id="modelSel" onchange="renderModelNote()" style="font:inherit;padding:6px;border-radius:8px;max-width:230px"></select></div>
-      <p class="src" id="modelNote" style="margin-top:0"></p>
-      <div class="phone">
-        <div class="tg-head"><div class="avatar">P</div><div><b>PastureAlert</b><br><span class="muted" style="font-size:13px" id="chatMode">assistant</span></div></div>
-        <!-- First bubble: summary of the selected paddock and date. Then the conversation. -->
-        <div class="chatlog" id="chatLog"><div class="msg" id="tgMsg"></div></div>
-        <div class="quick">
-          <button onclick="ask(quickQ('what'))" id="q1">What should I do?</button>
-          <button onclick="ask(quickQ('rain'))" id="q2">Will it rain?</button>
-          <button onclick="ask(quickQ('heat'))" id="q3">Is it too hot?</button>
-          <button onclick="ask(quickQ('graze'))" id="q4">Can I graze it?</button>
+  <!-- Steps 1, 2 and 3 go from top to bottom, each one the full width of the page -->
+  <div class="card step">
+    <h2>1. Choose your paddock</h2>
+    <div class="maprow">
+      <div class="mapwrap" id="mapWrap"><div id="map" aria-label="Map of the study paddocks"></div></div>
+      <div class="padside">
+        <div class="btnrow">
+          <button class="btn" onclick="fitAll()">🗺️ All paddocks</button>
+          <button class="btn" onclick="toggleBase()">🛰️ Satellite / Streets</button>
+          <button class="btn" onclick="mapTaller()" id="tallBtn">↕ Bigger map</button>
+          <button class="btn" onclick="mapFull()">⛶ Full screen</button>
         </div>
-        <form class="ask" onsubmit="event.preventDefault();ask(askInput.value)">
-          <input id="askInput" autocomplete="off" placeholder="Type your question…" aria-label="Your question">
-          <button class="btn primary" type="submit">Send</button>
-        </form>
+        <div class="paddocks pads-scroll" id="padList"></div>
       </div>
-      <p class="src" id="chatNote">Answers use the selected paddock and image date, and the MAG/INTA rules. Questions about animal health, prices, other areas or the far future are redirected.</p>
     </div>
+    <p class="src">The 20 study paddocks in Guanacaste (<code>config/paddocks.geojson</code>). Only these paddocks have satellite and weather data, so only they can be asked about. Click a paddock on the map or in the list.</p>
+  </div>
+
+  <div class="card step" id="detail">
+    <h2 id="dTitle">2. Paddock status</h2>
+    <div class="datebar"><label for="dateSel"><b>Image date</b></label><select id="dateSel" onchange="selectDate(this.value)"></select><span class="muted" id="dateNote" style="font-size:15px"></span></div>
+    <div id="dStatus"></div>
+    <div class="tiles" id="dTiles"></div>
+    <div class="two">
+      <div><h3>What to do this week</h3><ol class="todo" id="dTodo"></ol></div>
+      <div><h3>Greenness, all clear images</h3><svg id="spark" viewBox="0 0 640 150" width="100%" role="img" aria-label="Greenness trend"></svg></div>
+    </div>
+    <div class="src" id="dSrc"></div>
+  </div>
+
+  <div class="card step">
+    <h2>3. Ask PastureAlert</h2>
+    <div class="askbar">
+      <div class="field"><label for="lang"><b>Language</b></label><select id="lang" onchange="msgLang=this.value;renderAll()"><option value="es">Español</option><option value="en">English</option></select></div>
+      <div class="field"><label for="modelSel"><b>Model</b></label><select id="modelSel" onchange="renderModelNote();buildWindows()"></select></div>
+      <label class="field" id="fairBox"><input type="checkbox" id="fair" checked> One model after another (fair timing)</label>
+    </div>
+    <p class="src" id="modelNote" style="margin-top:0"></p>
+    <!-- First message: summary of the selected paddock and date (rules template, no model) -->
+    <div class="msg first" id="tgMsg"></div>
+    <div class="quick">
+      <button onclick="ask(quickQ('what'))" id="q1">What should I do?</button>
+      <button onclick="ask(quickQ('rain'))" id="q2">Will it rain?</button>
+      <button onclick="ask(quickQ('heat'))" id="q3">Is it too hot?</button>
+      <button onclick="ask(quickQ('graze'))" id="q4">Can I graze it?</button>
+    </div>
+    <form class="ask" onsubmit="event.preventDefault();ask(askInput.value)">
+      <input id="askInput" autocomplete="off" placeholder="Type your question… (the same question goes to every window)" aria-label="Your question">
+      <button class="btn primary" type="submit" id="sendBtn">Send</button>
+    </form>
+    <div class="machine" id="machine" aria-live="off"></div>
+    <div class="windows" id="windows"></div>
+    <p class="src" id="chatNote">Answers use the selected paddock and image date, and the MAG/INTA rules. Questions about animal health, prices, other areas or the far future are redirected.</p>
   </div>
 </section>
 
@@ -208,7 +242,7 @@
 
     <div class="card" style="grid-column:1/-1">
       <h2>Numbers per paddock (selected date, or latest)</h2>
-      <div class="scroll"><table><thead><tr><th>Paddock</th><th>Area</th><th>Clear images</th><th>Image date</th><th>Mean NDVI</th><th>Δ NDVI 15 days</th><th>Valid pixels</th><th>Rain 7 d</th><th>Rain next 7 d</th><th>Max THI</th><th>Decision</th></tr></thead><tbody id="numBody"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Paddock</th><th>Area</th><th>Clear images</th><th>Image date</th><th>Mean NDVI</th><th>Δ NDVI 15 days</th><th>Valid pixels</th><th>Rain 7 d</th><th>Rain next 7 d</th><th>Mean THI (rule)</th><th>Max THI</th><th>Decision</th></tr></thead><tbody id="numBody"></tbody></table></div>
       <p class="src">From <code>data/records.jsonl</code> (<code>scripts/build_history.py</code>: Sentinel-2 L2A from Planetary Computer + Open-Meteo).</p>
     </div>
   </div>
@@ -280,8 +314,8 @@ function todo(d){
 
 // ---------- Map ----------
 const map=L.map('map',{zoomControl:true}).setView([10.45,-85.3],9);
-const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
-const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:18,attribution:'Imagery © Esri'});
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
 sat.addTo(map); let onSat=true;
 function toggleBase(){ if(onSat){map.removeLayer(sat);osm.addTo(map)}else{map.removeLayer(osm);sat.addTo(map)} onSat=!onSat; }
 const layers=L.layerGroup().addTo(map);
@@ -297,7 +331,10 @@ function drawPads(){
   });
 }
 function fitAll(){ if(FARM.paddocks.length) map.fitBounds(L.latLngBounds(FARM.paddocks.map(p=>p.centroid)),{padding:[20,20]}); }
-function zoomTo(p){ map.flyToBounds(L.polygon(p.polygon).getBounds(),{maxZoom:16,duration:.8}); }
+function zoomTo(p){ map.flyToBounds(L.polygon(p.polygon).getBounds(),{maxZoom:17,padding:[30,30],duration:.8}); }
+function mapTaller(){ const t=document.getElementById('map').classList.toggle('tall'); tallBtn.textContent=t?'↕ Smaller map':'↕ Bigger map'; setTimeout(()=>map.invalidateSize(),50); }
+function mapFull(){ if(document.fullscreenElement) document.exitFullscreen(); else mapWrap.requestFullscreen?.(); }
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),100));
 
 // ---------- Plain words for the farmer (numbers stay in the admin view) ----------
 function trendWord(dl){ if(dl===null||dl===undefined)return "No earlier image to compare"; return dl<=-0.05?"Getting worse":dl>=0.05?"Improving":"Stable"; }
@@ -309,60 +346,107 @@ const mm=v=>v==null?"—":`${Math.round(v)} mm`;
 const QUICK={es:{what:"¿Qué debería hacer con este potrero?",rain:"¿Va a llover esta semana?",heat:"¿Hace mucho calor para el ganado?",graze:"¿Puedo meter el ganado?"},
              en:{what:"What should I do with this paddock?",rain:"Will it rain this week?",heat:"Is it too hot for the cattle?",graze:"Can I graze it?"}};
 function quickQ(k){ return QUICK[msgLang][k]; }
-function bubble(text,mine){ const d=document.createElement('div'); d.className='msg'+(mine?' me':''); d.textContent=text; chatLog.appendChild(d); chatLog.scrollTop=chatLog.scrollHeight; return d; }
+function bubble(log,text,mine){ const d=document.createElement('div'); d.className='msg'+(mine?' me':''); d.textContent=text; log.appendChild(d); return d; }
 const OFFLINE={es:'No hay conexión con el servidor local. Ejecute: python scripts/serve.py',en:'No connection to the local server. Run: python scripts/serve.py'};
 async function post(url,body){ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); return r.json(); }
 // The server looks up the record by paddock id and date, so the model sees exactly the stored context.
 function choice(){ const p=pad(selected), r=rec(p); return {paddock_id:selected,date:r?r.date:null,lang:msgLang}; }
 // Model choice: "app" = the app's own path (model from PASTUREALERT_GGUF/ADAPTER, template if the
-// validator fails); a model name = that model's raw answer; "compare" = the same question to every model.
-const WHO={app:"App"}; 
+// validator fails); a model name = that model's raw answer; "compare" = one window per model, same question.
+const WHO={app:"App (validated answer)"};
+function llms(){ return (FARM.models||[]).filter(m=>m.name!=='rules'); }
 function renderModels(){
   const ms=FARM.models||[{name:"rules",label:"Rules (no model)"}];
   ms.forEach(m=>WHO[m.name]=m.label);
-  const opts=[["app","App (validated answer)"],...ms.map(m=>[m.name,m.label])];
-  if(ms.length>1) opts.push(["compare","⚖ Compare all models"]);
+  const opts=[];
+  if(llms().length>1) opts.push(["compare",`⚖ Compare the ${llms().length} models side by side`]);
+  opts.push(...llms().map(m=>[m.name,m.label]),["app","App (validated answer)"],["rules","Rules (no model)"]);
   modelSel.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
-  modelSel.value=ms.length>1?"compare":"app";
-  renderModelNote();
+  modelSel.value=opts[0][0];
+  renderModelNote(); buildWindows();
 }
 function renderModelNote(){
-  const n=(FARM.models||[]).length-1;
-  modelNote.textContent=n?`Same question, paddock, date and settings for every model. Raw answers are shown with the validator's warnings.`
-    :'No models registered. Start the server with --model NAME=TAG (Ollama) to compare models.';
+  fairBox.style.display=modelSel.value==='compare'?'':'none';
+  modelNote.textContent=!llms().length?'No models registered. Start the demo with run_demo.sh (or serve.py --model NAME=URL) to compare models.'
+    :modelSel.value==='compare'?'Same question, paddock, date and settings for every model. Raw answers, with the validator\'s warnings.'
+    :'';
 }
-async function askOne(q,model){
-  const b=bubble('…',false);
-  const who=model?WHO[model]:WHO.app;
+const WIN={};  // window key (model name or "app") -> {log, usage}
+function buildWindows(){
+  const ks=modelSel.value==='compare'?llms().map(m=>m.name):[modelSel.value];
+  windows.innerHTML=''; for(const k in WIN) delete WIN[k];
+  windows.style.setProperty('--n',ks.length);
+  ks.forEach(k=>{
+    const w=document.createElement('div'); w.className='win';
+    w.innerHTML=`<div class="win-head"><div class="avatar">${esc((WHO[k]||k)[0])}</div><div><b>${esc(WHO[k]||k)}</b><br><span class="muted usage"></span></div></div><div class="chatlog"></div>`;
+    windows.appendChild(w);
+    WIN[k]={log:w.querySelector('.chatlog'),usage:w.querySelector('.usage')};
+  });
+  if(LAST_SYS) renderSystem(LAST_SYS);
+}
+async function answer(q,k,b){
+  const t0=performance.now();
+  const tick=setInterval(()=>b.textContent=`… writing (${((performance.now()-t0)/1000).toFixed(1)} s)`,200);
   try{
-    const data=await post('/api/ask',{question:q,...choice(),...(model?{model}:{})});
-    b.textContent='';
+    const data=await post('/api/ask',{question:q,...choice(),...(k==='app'?{}:{model:k})});
+    clearInterval(tick); b.textContent='';
     const h=document.createElement('span'); h.className='who';
-    h.textContent=who+(data.seconds!=null?` · ${data.seconds} s`:'')+(model?'':` · ${data.mode==='model'?'model':'rules'}`);
+    h.textContent=[k==='app'?(data.mode==='model'?'model':'rules'):null,
+      data.seconds!=null?`${data.seconds} s`:null, data.tokens?`${data.tokens} tokens`:null,
+      data.tokens_per_s?`${data.tokens_per_s} tokens/s`:null].filter(Boolean).join(' · ')||WHO[k];
     b.appendChild(h);
     b.appendChild(document.createTextNode(data.error?`⚠ ${data.error}`:(data.answer||'No answer.')));
     if(data.validator_errors&&data.validator_errors.length){
       const w=document.createElement('span'); w.className='warn';
-      w.textContent=(model?'⚠ Validator: ':'⚠ Model answer replaced by the template: ')+data.validator_errors.join('; ');
+      w.textContent=(k==='app'?'⚠ Model answer replaced by the template: ':'⚠ Validator: ')+data.validator_errors.join('; ');
       b.appendChild(w);
     }
-    chatMode.textContent=model?who:(data.mode==='model'?'fine-tuned Qwen3':'rules (model not loaded)');
-  }catch(e){ b.textContent=OFFLINE[msgLang]; }
-  chatLog.scrollTop=chatLog.scrollHeight;
+  }catch(e){ clearInterval(tick); b.textContent=OFFLINE[msgLang]; }
 }
+let busy=false;
 async function ask(q){
-  q=(q||'').trim(); if(!q)return; askInput.value='';
-  bubble(q,true);
-  const m=modelSel.value;
-  if(m==='compare'){ for(const x of FARM.models) await askOne(q,x.name); }  // one after another: CPU only
-  else await askOne(q,m==='app'?null:m);
+  q=(q||'').trim(); if(!q||busy)return; askInput.value='';
+  busy=true; sendBtn.disabled=true;
+  const ks=Object.keys(WIN), seq=ks.length>1&&fair.checked;
+  const bs=ks.map(k=>{ bubble(WIN[k].log,q,true); return bubble(WIN[k].log,seq?'⏳ waiting for its turn…':'…',false); });
+  windows.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(seq){ for(let i=0;i<ks.length;i++) await answer(q,ks[i],bs[i]); }   // one after another: fair timing on CPU
+  else await Promise.all(ks.map((k,i)=>answer(q,k,bs[i])));            // all at once: they share the CPU
+  busy=false; sendBtn.disabled=false;
 }
 async function firstMessage(){
-  [...chatLog.querySelectorAll(".msg:not(#tgMsg)")].forEach(m=>m.remove());
+  Object.values(WIN).forEach(w=>w.log.innerHTML='');
   if(selected===null){ tgMsg.textContent=''; return; }
   tgMsg.textContent='…';
   try{ const data=await post('/api/message',choice()); tgMsg.textContent=data.message||data.error||''; }
   catch(e){ tgMsg.textContent=OFFLINE[msgLang]; }
+}
+
+// ---------- How hard the computer running the models is working (serve.py → /api/system) ----------
+let LAST_SYS=null;
+const gb=v=>v==null?'—':(v/1024).toFixed(1)+' GB';
+const cores=v=>v==null?'—':(v/100).toFixed(1);
+function meter(pct,cls){ return `<div class="meter ${cls||''}"><i style="width:${Math.max(0,Math.min(100,pct||0)).toFixed(1)}%"></i></div>`; }
+function renderSystem(s){
+  LAST_SYS=s;
+  if(!s.available){ machine.innerHTML='<span class="muted">Machine usage is only available when serve.py runs on Linux.</span>'; return; }
+  const ramPct=100*s.ram_used_mb/s.ram_total_mb;
+  let h=`<h3>🖥️ Computer running the models <span class="muted" style="font-weight:400">· ${s.cores} CPU cores, ${gb(s.ram_total_mb)} RAM, no GPU · updated every 2 s</span></h3>`;
+  h+=`<div class="mrow"><b>CPU, whole computer</b>${meter(s.cpu_pct)}<span>${s.cpu_pct==null?'—':s.cpu_pct+' %'}</span></div>`;
+  h+=`<div class="mrow"><b>RAM, whole computer</b>${meter(ramPct,'ram')}<span>${gb(s.ram_used_mb)} of ${gb(s.ram_total_mb)}</span></div>`;
+  s.processes.forEach(p=>{
+    h+=`<div class="mrow"><span>${esc(p.label)}</span>${meter(p.cpu_pct/s.cores)}<span>${p.running?`${cores(p.cpu_pct)} cores · ${gb(p.ram_mb)}`:'not running'}</span></div>`;
+  });
+  machine.innerHTML=h;
+  for(const k in WIN){
+    const p=s.processes.find(x=>x.name===(k==='app'||k==='rules'?'server':k));
+    WIN[k].usage.textContent=!p?'':p.running?`CPU ${cores(p.cpu_pct)} of ${s.cores} cores · RAM ${gb(p.ram_mb)}`:'model not running';
+  }
+}
+async function pollSystem(){
+  if(document.hidden||farmer.classList.contains('hidden')) return;
+  try{ const r=await fetch('/api/system'); if(r.ok) renderSystem(await r.json()); }
+  catch(e){ machine.innerHTML='<span class="muted">Machine usage not available.</span>'; }
 }
 
 // ---------- Render ----------
@@ -387,24 +471,26 @@ function renderDetail(){
   if(r){
     const pos=r.ndvi_mean==null?0:Math.max(0,Math.min(1,r.ndvi_mean/0.9))*100;
     const tiles=[
-      ["🌱","Grass",GRASS[d.d.grass],d.d.grass==="grey"?"No clear image":trendWord(r.ndvi_delta_15d),r.ndvi_mean!=null],
+      ["🌱","Grass",GRASS[d.d.grass],d.d.grass==="grey"?"No clear image":trendWord(r.ndvi_delta_15d),r.ndvi_mean!=null,
+        r.ndvi_mean==null?"":`NDVI ${r.ndvi_mean.toFixed(2)} (alert below ${(FARM.thresholds.ndvi_alarm??0.4).toFixed(2)})`],
       ["🌧️","Rain, last 7 days",mm(r.rain_7d_mm),"Zone around the farm"],
       ["☔","Rain, next 7 days",mm(r.forecast_7d_mm),r.forecast_is_observed?"Observed afterwards":"Forecast for the zone"],
-      ["🌡️","Heat for cattle",HEAT[d.d.heat],"Next 7 days"],
+      ["🌡️","Heat for cattle",HEAT[d.d.heat],"Next 7 days",false,
+        r.thi_mean_next_7d==null?"":`Mean THI ${r.thi_mean_next_7d} (hottest hour ${r.thi_max_next_7d}) · stress from ${FARM.thresholds.thi_moderate}`],
       ["☁️","Seen without clouds",r.valid_pixels_pct==null?"—":`${Math.round(r.valid_pixels_pct)} %`,"of the paddock"],
       ["🛰️","Satellite image",r.image_date||"—",r.image_age_days==null?"":`${r.image_age_days} days old`],
     ];
-    dTiles.innerHTML=tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]} ${t[1]}</div><div class="val">${t[2]}</div><div class="note muted">${t[3]}</div>${t[4]?`<div class="bar"><i style="left:${pos}%"></i></div>`:''}</div>`).join('');
+    dTiles.innerHTML=tiles.map(t=>`<div class="tile"><div class="lbl">${t[0]} ${t[1]}</div><div class="val">${t[2]}</div><div class="note muted">${t[3]}</div>${t[4]?`<div class="bar"><i style="left:${pos}%"></i></div>`:''}${t[5]?`<div class="num">${t[5]}</div>`:''}</div>`).join('');
   } else dTiles.innerHTML='';
   dTodo.innerHTML=todo(d).map(x=>`<li>${x}</li>`).join('');
   // sparkline over every clear image of the paddock; the chosen date is ringed
-  const tr=p.records, w=320,h=90; let path="",dots="";
+  const tr=p.records, w=640,h=150; let path="",dots="";
   const yv=v=>h-10-(Math.max(0,Math.min(0.9,v))-0)/(0.9)*(h-20);
   tr.forEach((x,i)=>{ if(x.ndvi_mean==null)return; const X=10+i*(w-20)/Math.max(1,tr.length-1), Y=yv(x.ndvi_mean);
     path+=(path?"L":"M")+X+","+Y; dots+=`<circle cx="${X}" cy="${Y}" r="${x===r?6:3}" fill="${x===r?'var(--accent)':'var(--primary)'}" stroke="#fff" stroke-width="${x===r?2:0}"/>`; });
   const alarm=FARM.thresholds.ndvi_alarm??0.4, ya=yv(alarm);
-  spark.innerHTML=tr.length?`<line x1="0" x2="${w}" y1="${ya}" y2="${ya}" stroke="#C62828" stroke-dasharray="5 5"/><text x="${w-4}" y="${ya-4}" text-anchor="end" font-size="11" fill="#C62828">alert threshold ${alarm.toFixed(2)}</text><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2"/>${dots}`:'<text x="160" y="50" text-anchor="middle" font-size="13" fill="#888">no images yet</text>';
-  if(tr.length) spark.innerHTML+=`<text x="10" y="${h-1}" font-size="10" fill="#888">${tr[0].date}</text><text x="${w-10}" y="${h-1}" text-anchor="end" font-size="10" fill="#888">${tr.at(-1).date}</text>`;
+  spark.innerHTML=tr.length?`<line x1="0" x2="${w}" y1="${ya}" y2="${ya}" stroke="#C62828" stroke-dasharray="5 5"/><text x="${w-4}" y="${ya-4}" text-anchor="end" font-size="13" fill="#C62828">alert threshold ${alarm.toFixed(2)}</text><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2"/>${dots}`:'<text x="320" y="75" text-anchor="middle" font-size="13" fill="#888">no images yet</text>';
+  if(tr.length) spark.innerHTML+=`<text x="10" y="${h-1}" font-size="12" fill="#888">${tr[0].date}</text><text x="${w-10}" y="${h-1}" text-anchor="end" font-size="12" fill="#888">${tr.at(-1).date}</text>`;
   dSrc.textContent=`Sources: Sentinel-2 L2A via Planetary Computer (greenness, clouds), Open-Meteo (rain, heat; zone scale).${FARM.mock?' SIMULATED records (mock).':''}`;
   // the exact context the model receives (llm.user_turn): CONTEXT_KEYS, decision reduced to level/grass/heat
   if(r){ const c={}; FARM.context_keys.forEach(k=>c[k]=r[k]); c.rule_decision={level:r.rule_decision.level,grass:r.rule_decision.grass,heat:r.rule_decision.heat};
@@ -417,12 +503,12 @@ function renderIndices(){
     return `<tr><td><b>${i.n}</b></td><td>${i.src}</td><td>${i.res>=1000?(i.res/1000)+" km":i.res+" m"}</td><td>${i.f}</td><td><span class="pill ${c}">${t}</span></td></tr>`}).join('');
 }
 function renderThresholds(){
-  const LBL={ndvi_alarm:"Red alert if greenness (NDVI) below",rain_rescue_mm:"Forecast rain that lowers red to caution (mm) ≥",thi_moderate:"Moderate heat stress if THI ≥",thi_severe:"Severe heat stress if THI ≥",max_image_age_days:"Image too old after (days)"};
+  const LBL={ndvi_alarm:"Red alert if greenness (NDVI) below",rain_rescue_mm:"Forecast rain that lowers red to caution (mm) ≥",thi_moderate:"Moderate heat stress if mean THI (next 7 days) ≥",thi_severe:"Severe heat stress if mean THI (next 7 days) ≥",max_image_age_days:"Image too old after (days)"};
   thrBody.innerHTML=Object.entries(FARM.thresholds).map(([k,v])=>`<tr><td>${LBL[k]||esc(k)}</td><td><b>${v}</b></td></tr>`).join('');
 }
 const fmt=v=>v==null?"—":v;
 function renderNumbers(){
-  numBody.innerHTML=FARM.paddocks.map(p=>{const d=decide(p),r=d.r;return `<tr><td>${esc(p.name)}</td><td>${p.area_ha} ha</td><td>${p.records.length}</td><td>${r?r.image_date:"—"}</td><td>${fmt(r?.ndvi_mean)}</td><td>${fmt(r?.ndvi_delta_15d)}</td><td>${r?Math.round(r.valid_pixels_pct)+"%":"—"}</td><td>${mm(r?.rain_7d_mm)}</td><td>${mm(r?.forecast_7d_mm)}</td><td>${fmt(r?.thi_max_next_7d)}</td><td><span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span></td></tr>`}).join('');
+  numBody.innerHTML=FARM.paddocks.map(p=>{const d=decide(p),r=d.r;return `<tr><td>${esc(p.name)}</td><td>${p.area_ha} ha</td><td>${p.records.length}</td><td>${r?r.image_date:"—"}</td><td>${fmt(r?.ndvi_mean)}</td><td>${fmt(r?.ndvi_delta_15d)}</td><td>${r?Math.round(r.valid_pixels_pct)+"%":"—"}</td><td>${mm(r?.rain_7d_mm)}</td><td>${mm(r?.forecast_7d_mm)}</td><td>${fmt(r?.thi_mean_next_7d)}</td><td>${fmt(r?.thi_max_next_7d)}</td><td><span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span></td></tr>`}).join('');
 }
 function renderSummary(){
   const lv=FARM.paddocks.map(p=>({p,d:decide(p)}));
@@ -456,7 +542,7 @@ async function init(){
   }
   catch(e){ dataBanner.innerHTML=`Could not load the paddocks (${esc(e.message)}). This page needs the local server: run <code>python scripts/serve.py</code> in the repository and open <b>http://localhost:8000/paddocks.html</b>. Opening the file directly, with a preview extension or on GitHub Pages does not work.`; dataBanner.classList.remove('hidden'); return; }
   selected=FARM.paddocks[0]?.id ?? null;
-  renderThresholds(); renderBanner(); renderModels(); renderAll();
+  renderThresholds(); renderBanner(); renderModels(); renderAll(); pollSystem(); setInterval(pollSystem,2000);
   if(selected!==null) map.fitBounds(L.polygon(pad(selected).polygon).getBounds(),{maxZoom:16}); else fitAll();
 }
 init();
