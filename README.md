@@ -135,10 +135,10 @@ Full plan, contracts between parts and timeline: [docs/SCOPE_AND_PLAN.md](docs/S
 
 | Photo | Name | Role | University | Contact |
 | --- | --- | --- | --- | --- |
-| TODO `docs/team/josue.jpg` | Josué Morera Salas | Group Leader, integration | TODO | TODO |
-| TODO `docs/team/fabian.jpg` | Fabián | Subject Lead: sites, manuals, rules | TODO | TODO |
-| TODO `docs/team/arturo.jpg` | Arturo Arrieta | Model: training conversations | TODO | TODO |
-| TODO `docs/team/elias.jpg` | Elías Alvarado | Model: LoRA training and local inference | TODO | TODO |
+| TODO `docs/team/josue.jpg` | Josué Morera Salas | Group Leader, integration | CNCA-CeNAT | TODO |
+| TODO `docs/team/fabian.jpg` | Fabián | Subject Lead: sites, manuals, rules | PRIAS-CeNAT | TODO |
+| TODO `docs/team/arturo.jpg` | Arturo Arrieta | Model: training conversations | University of Costa Rica | TODO |
+| TODO `docs/team/elias.jpg` | Elías Alvarado | Model: LoRA training and local inference | Costa Rica Institute of Technology | LinkedIn: eliasalvaradocr |
 | TODO `docs/team/alan.jpg` | Alan González | Evaluation and science checks | TODO | TODO |
 
 ## Limitations
