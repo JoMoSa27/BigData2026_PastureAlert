@@ -1,5 +1,6 @@
 """Genera las predicciones del set ciego (data/test_predictions.jsonl)."""
 from __future__ import annotations
+
 import argparse
 import json
 import sys
@@ -66,7 +67,7 @@ def main() -> int:
     for b in blind:
         pdk = b.get("paddock")
         question = b["question"]
-        
+
         if not pdk:
             ans = chat.answer(question, None, args.lang)
             out_rows.append({"id": b["id"], "alarm": None, "level": None, "answer": ans["answer"], "mode": ans["mode"]})
@@ -82,18 +83,18 @@ def main() -> int:
         rec_nested["sentinel2"] = sat
         rec_nested["weather"] = wx
         rec_nested["decision"] = rec_nested.get("rule_decision")
-        
+
         ctx = service.model_context(rec_nested)
         ans = chat.answer(question, ctx, args.lang)
-        
+
         # ESTA ES LA LÍNEA QUE FALTABA:
         rd = ctx["rule_decision"]
-        
+
         out_rows.append({
-            "id": b["id"], 
-            "alarm": rd["alarm"], 
-            "level": rd["level"], 
-            "answer": ans["answer"], 
+            "id": b["id"],
+            "alarm": rd["alarm"],
+            "level": rd["level"],
+            "answer": ans["answer"],
             "mode": ans["mode"]
         })
 
