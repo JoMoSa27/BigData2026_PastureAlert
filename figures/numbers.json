@@ -1,0 +1,64 @@
+{
+  "paddocks": 20,
+  "total_area_ha": 169.5,
+  "records": 761,
+  "date_range": [
+    "2025-12-15",
+    "2026-11-23"
+  ],
+  "ndvi_monthly_median_min": {
+    "month": "Apr 2026",
+    "ndvi": 0.23
+  },
+  "ndvi_monthly_median_max": {
+    "month": "Oct 2026",
+    "ndvi": 0.72
+  },
+  "clear_images_per_month": {
+    "2025-12": 52,
+    "2026-01": 107,
+    "2026-02": 97,
+    "2026-03": 110,
+    "2026-04": 91,
+    "2026-05": 16,
+    "2026-06": 44,
+    "2026-07": 85,
+    "2026-08": 18,
+    "2026-09": 55,
+    "2026-10": 50,
+    "2026-11": 36
+  },
+  "thi_share_severe_pct": 86.3,
+  "thi_median": 82.7,
+  "label_counts": {
+    "grass": {
+      "green": 429,
+      "yellow": 28,
+      "red": 304,
+      "grey": 0
+    },
+    "heat": {
+      "green": 0,
+      "yellow": 104,
+      "red": 657,
+      "grey": 0
+    },
+    "level": {
+      "green": 0,
+      "yellow": 72,
+      "red": 689,
+      "grey": 0
+    }
+  },
+  "conversations": {
+    "total": 250,
+    "by_kind": {
+      "paddock": 200,
+      "vet": 17,
+      "offtopic": 12,
+      "forecast": 10,
+      "outside": 5,
+      "prices": 6
+    }
+  }
+}

@@ -26,7 +26,9 @@ This is the question on our pitch slide. It is the one the deliverables form ask
 
 ## Pitch slide
 
-TODO: add `docs/pitch_slide.png`, or the link to our slide in the course pitch deck.
+![PastureAlert pitch slide](docs/pitch_slide.png)
+
+Original pitch (Fabián Díaz Sánchez). Since the pitch, the scope changed: Telegram was replaced by a local web app with a free-text chat, and the 0.40 NDVI alarm is an example rule (see [Grazing rules](#grazing-rules-and-their-sources)).
 
 ## How it works
 
@@ -133,13 +135,17 @@ Full plan, contracts between parts and timeline: [docs/SCOPE_AND_PLAN.md](docs/S
 
 ## Team
 
-| Photo | Name | Role | University | Contact |
-| --- | --- | --- | --- | --- |
-| TODO `docs/team/josue.jpg` | Josué Morera Salas | Group Leader, integration | CNCA-CeNAT | TODO |
-| TODO `docs/team/fabian.jpg` | Fabián | Subject Lead: sites, manuals, rules | PRIAS-CeNAT | TODO |
-| TODO `docs/team/arturo.jpg` | Arturo Arrieta | Model: training conversations | University of Costa Rica | TODO |
-| TODO `docs/team/elias.jpg` | Elías Alvarado | Model: LoRA training and local inference | Costa Rica Institute of Technology | LinkedIn: eliasalvaradocr |
-| TODO `docs/team/alan.jpg` | Alan González | Evaluation and science checks | TODO | TODO |
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/team/josue.png" width="120" alt="Josué Morera Salas"><br><b>Josué Morera Salas</b><br>Group Leader, integration<br><sub>CNCA-CeNAT</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/arturo.png" width="120" alt="Arturo Arrieta"><br><b>Arturo Arrieta</b><br>Model: training data and fine-tuning<br><sub>University of Costa Rica</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/elias.png" width="120" alt="Elías Alvarado"><br><b>Elías Alvarado</b><br>Model: LoRA training and local inference<br><sub>Costa Rica Institute of Technology</sub><br><sub><a href="https://www.linkedin.com/in/eliasalvaradocr">LinkedIn</a></sub></td>
+    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Alan González"><br><b>Alan González</b><br>Evaluation and science checks<br><sub>TODO university</sub><br><sub>TODO contact</sub></td>
+  </tr>
+</table>
+
+Portraits: put the original photos in `docs/team/raw/<name>.jpg` and run `python scripts/team_photos.py`.
 
 ## Limitations
 

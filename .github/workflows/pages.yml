@@ -1,0 +1,35 @@
+# Publishes the static web app (web/ only) to GitHub Pages on every push to main.
+# Move this file to .github/workflows/pages.yml.
+# Only web/ is published: no data/, no config/paddocks.geojson (private farm locations).
+# On Pages there is no Python server, so /api/ask and /api/farm are unavailable and the
+# chat shows its fallback message; the live model runs in the local demo (scripts/serve.py).
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

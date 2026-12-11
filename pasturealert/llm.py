@@ -1,7 +1,9 @@
-"""Qwen3-0.6B message writer (placeholder until the fine-tuned adapter exists).
+"""Qwen3-0.6B message writer.
 
-Set PASTUREALERT_ADAPTER=models/adapter to use the fine-tuned model; without it,
-answer() returns None and the app answers with rules.
+Which model the app uses (first match wins):
+  PASTUREALERT_GGUF=hf.co/<user>/<repo>:Q8_0   packaged GGUF served by Ollama (the Friday setup)
+  PASTUREALERT_ADAPTER=models/adapter          base model + LoRA folder via transformers
+  neither                                      answer() returns None and the app answers with rules
 
 Contract:
 - Input: the dict from service.model_context() and a language ("es" or "en").
@@ -63,6 +65,8 @@ _MODEL = None  # (model, tokenizer), loaded once on first use
 def _load():
     """Load base + adapter once. The adapter path comes from the PASTUREALERT_ADAPTER variable."""
     global _MODEL
+    if os.environ.get("PASTUREALERT_GGUF"):
+        return ("ollama", os.environ["PASTUREALERT_GGUF"])
     adapter = os.environ.get("PASTUREALERT_ADAPTER")
     if not adapter:
         return None
@@ -82,6 +86,12 @@ def answer(question: str, ctx: dict | None, lang: str = "es") -> str | None:
 
     user = user_turn(ctx, question)
     messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    if loaded[0] == "ollama":
+        try:
+            return model_io.ollama_generate(loaded[1], messages)
+        except RuntimeError as e:  # the app must keep working: fall back to rules
+            print(f"[llm] {e}")
+            return None
     model, tok = loaded
     return model_io.generate(model, tok, messages)
 

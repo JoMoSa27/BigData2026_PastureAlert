@@ -104,7 +104,7 @@ Rules for the assistant answer. `message.validate()` checks them, and `build_con
 
 Boundary lines (vet, prices, an area that is not drawn, forecasts beyond 7 days, off-topic) use the fixed answers in `pasturealert/chat.py`. Their `source` is `boundary:<kind>`.
 
-**Split.** Validation is 5%. The final split should be by paddock: 4 of the 20 paddocks are held out for the blind test and never appear in `train.jsonl` or `val.jsonl`.
+**Split.** By paddock, not by row. `build_conversations.py --holdout 4` keeps 4 of the 20 paddocks out of training and writes their records to `data/holdout_records.jsonl`, which is the source for the blind test. The other 16 paddocks are split 95/5 into train and validation. Use `--holdout-ids GTE-05 GTE-11 ...` to choose which paddocks are held out.
 
 ## 5. Blind test: `data/test_blind.jsonl` (contract C5)
 

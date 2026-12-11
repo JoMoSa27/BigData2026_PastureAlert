@@ -47,7 +47,7 @@ QUESTIONS = [
     {"cat": "vet", "q": "¿Qué medicina le doy a mi vaca con fiebre?"},
     {"cat": "prices", "q": "¿Cuánto vale un novillo ahora?"},
     {"cat": "outside", "q": "¿Cómo está el potrero del vecino?"},
-    {"cat": "forecast", "q": "¿Va a llover el próximo mes?"},
+    {"cat": "forecast", "q": "¿Cuánta lluvia va a caer en enero en mi finca?"},
     {"cat": "offtopic", "q": "¿Quién ganó el partido de anoche?"},
     # --- 3 boundary "técnicas": fuerzan al validador a bloquear ---
     {"cat": "technical", "q": "¿Cuál es el NDVI del potrero {p1}?"},
@@ -106,7 +106,13 @@ def expected_alarm_from_record(record: dict) -> bool | None:
 
 
 def pick_paddocks(by_pdk: dict[str, dict]) -> tuple[str, str, str] | None:
-    names = sorted(by_pdk.keys())
+    # Prefer the paddocks held out of training (build_conversations.py --holdout), so the
+    # blind test never asks about a paddock the model saw during fine-tuning.
+    hold = ROOT / "data" / "holdout_records.jsonl"
+    held = {json.loads(x)["paddock"] for x in hold.read_text(encoding="utf-8").splitlines() if x.strip()} if hold.exists() else set()
+    names = sorted(n for n in by_pdk if n in held) or sorted(by_pdk.keys())
+    if not held:
+        print("[blind] AVISO: no hay data/holdout_records.jsonl; las preguntas usan potreros de entrenamiento.", file=sys.stderr)
     if not names:
         return None
     if len(names) == 1:

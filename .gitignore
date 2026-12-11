@@ -6,3 +6,7 @@ __pycache__/
 .pytest_cache/
 .env
 .venv/
+# Study-area map shows paddock centroids (private farms): keep it out of the public repo
+figures/01_study_area.*
+# Original team photos; only the processed portraits are published
+docs/team/raw/

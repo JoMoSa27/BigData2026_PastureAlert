@@ -64,6 +64,10 @@ def real_history(paddock: service.Paddock, days: int) -> list[dict]:
     out = []
     for i, r in enumerate(good):
         day = dt.date.fromisoformat(r["date"])
+        if day + dt.timedelta(days=7) > last:
+            # the 7 days after this image are not in the weather archive yet: skip
+            # instead of storing a truncated "forecast"
+            continue
         earlier = [g for g in good[:i] if (day - dt.date.fromisoformat(g["date"])).days >= 10]
         s2 = {
             "reliable": True,
@@ -118,27 +122,52 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
+    if not args.mock:
+        # Fail fast with a clear message instead of failing once per paddock.
+        missing = []
+        for mod in ("pystac_client", "planetary_computer", "odc.stac", "rasterio", "pyproj", "shapely", "requests"):
+            try:
+                __import__(mod)
+            except ImportError:
+                missing.append(mod)
+        if missing:
+            print(
+                f"Missing libraries: {missing}. Activate the project environment first: "
+                "source .venv/bin/activate  (or: pip install -r requirements.txt)"
+            )
+            return 2
+
     rng = random.Random(args.seed)
     paddocks = service.load_paddocks(args.paddocks)
     records = []
+    # Each paddock is appended to a .partial file as soon as it is done, so an
+    # interrupted run keeps what it already downloaded. The final file is
+    # replaced only at the end, and only if there is at least one record.
+    partial = Path(args.out + ".partial")
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    partial.write_text("", encoding="utf-8")
     for p in paddocks:
         try:
             recs = mock_history(p, args.mock_per_paddock, rng) if args.mock else real_history(p, args.days)
         except Exception as e:  # noqa: BLE001 - one bad paddock must not stop the others
             print(f"{p.id}: FAILED {type(e).__name__}: {e}")
             continue
-        print(f"{p.id} {p.name}: {len(recs)} records")
+        print(f"{p.id} {p.name}: {len(recs)} records", flush=True)
         records += recs
+        with open(partial, "a", encoding="utf-8") as f:
+            for r in recs:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        for r in records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    if not records:
+        # Never overwrite an existing file with an empty one.
+        print(f"no records produced; {args.out} was left unchanged")
+        return 1
+    partial.replace(args.out)
     levels = {}
     for r in records:
         levels[r["rule_decision"]["level"]] = levels.get(r["rule_decision"]["level"], 0) + 1
     print(f"wrote {len(records)} records to {args.out}; levels: {levels}")
-    return 0 if records else 1
+    return 0
 
 
 if __name__ == "__main__":

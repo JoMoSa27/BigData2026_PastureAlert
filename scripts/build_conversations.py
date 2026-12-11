@@ -7,6 +7,8 @@ Output (course format, `day4-dataset-guide.md`):
   data/train.jsonl, data/val.jsonl   one line each: {"messages": [system, user, assistant], "source": url}
   - the system prompt is identical on every line (llm.SYSTEM_PROMPT)
   - 95/5 train/validation split
+  - --holdout N keeps N paddocks completely out of training: their records go to
+    data/holdout_records.jsonl, the source for Alan's blind test (contract C5)
   - the blind test set is NOT made here: Alan writes it separately (contract C5)
 
 Kinds of conversations:
@@ -94,12 +96,32 @@ def main() -> int:
     ap.add_argument("--boundary-share", type=float, default=0.2, help="share of boundary conversations")
     ap.add_argument("--lang", nargs="+", default=["es", "en"])
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--holdout", type=int, default=4, help="paddocks kept out of training for the blind test")
+    ap.add_argument("--holdout-ids", nargs="*", default=None, help="choose the held-out paddocks by name")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
     records = [json.loads(line) for line in open(args.records, encoding="utf-8")]
     if any(r.get("mock") for r in records):
         print("WARNING: records are MOCK data. Use them to test the pipeline, not for the final model.")
+
+    # Split by paddock, not by row: nearby dates of one paddock look alike, so a random
+    # row split would leak test information into training.
+    names = sorted({r["paddock"] for r in records})
+    held = (
+        args.holdout_ids
+        if args.holdout_ids
+        else (rng.sample(names, args.holdout) if args.holdout and len(names) > args.holdout else [])
+    )
+    if held:
+        out_hold = Path(args.outdir) / "holdout_records.jsonl"
+        out_hold.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_hold, "w", encoding="utf-8") as f:
+            for r in records:
+                if r["paddock"] in held:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        records = [r for r in records if r["paddock"] not in held]
+        print(f"held out for the blind test: {sorted(held)} -> {out_hold}")
 
     n_boundary = int(args.n * args.boundary_share)
     convs, seen, dropped = [], set(), 0

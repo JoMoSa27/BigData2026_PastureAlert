@@ -67,16 +67,15 @@ def phase(name: str, live_only: bool = False):
 @phase("1 Environment")
 def check_env(args):
     assert sys.version_info >= (3, 10), f"Python 3.10+ needed, found {sys.version.split()[0]}"
-    needed = ["requests"] + (
-        ["pystac_client", "planetary_computer", "odc.stac", "rasterio", "pyproj", "shapely"] if args.live else []
-    )
+    # Satellite libraries are always checked: scripts/build_history.py needs them.
+    needed = ["requests", "pystac_client", "planetary_computer", "odc.stac", "rasterio", "pyproj", "shapely"]
     missing = []
     for mod in needed:
         try:
             importlib.import_module(mod)
         except ImportError:
             missing.append(mod)
-    assert not missing, f"missing libraries: {missing} (run: pip install -r requirements.txt)"
+    assert not missing, f"missing libraries: {missing} (activate the environment: source .venv/bin/activate)"
     return f"Python {sys.version.split()[0]}, {len(needed)} libraries"
 
 
@@ -198,13 +197,21 @@ def check_blind_test(args):
         raise Pending("data/test_blind.jsonl not written yet (Alan)")
     tests = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x]
     assert 15 <= len(tests) <= 20, f"{len(tests)} questions; the course asks for 15-20"
-    boundary = [t for t in tests if t.get("expected") in ("redirect", "abstain")]
+    # Two accepted formats: C5 ("expected") or build_blind_test.py ("category").
+    boundary = [
+        t for t in tests if t.get("expected") in ("redirect", "abstain") or t.get("category", "paddock") != "paddock"
+    ]
     assert len(boundary) >= 4, f"only {len(boundary)} boundary questions; at least 4 needed"
     train = ROOT / "data" / "train.jsonl"
     if train.exists():
         seen = train.read_text(encoding="utf-8")
         leaked = [t["id"] for t in tests if t["question"] in seen]
         assert not leaked, f"test questions also appear in training data: {leaked}"
+        names = {t["context"]["paddock"] for t in tests if t.get("context")} | {
+            t["paddock"] for t in tests if t.get("paddock")
+        }
+        seen_paddocks = [n for n in names if f'"paddock": "{n}"' in seen]
+        assert not seen_paddocks, f"test paddocks also appear in training data: {seen_paddocks}"
     return f"{len(tests)} questions, {len(boundary)} boundary"
 
 

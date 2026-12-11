@@ -6,13 +6,26 @@ the fine-tuned model are always called with the same settings:
   - enable_thinking=False in the Qwen3 chat template
   - temperature 0.3 and a fixed seed (course evaluation rule, day4-sprint.md)
 
+Two interchangeable backends, same settings:
+  - transformers + peft: base model plus the LoRA adapter folder (load / generate)
+  - GGUF through Ollama: the packaged model from Hugging Face (ollama_generate),
+    e.g. "hf.co/<user>/<repo>:Q8_0". Needs `ollama serve` running; no Python deps.
+
 Heavy imports (torch, transformers, peft) happen inside the functions, so the rest
 of the package works on machines without them.
 """
 
 from __future__ import annotations
 
+import json
+import os
+import urllib.request
+
 BASE_MODEL = "Qwen/Qwen3-0.6B"
+# Ollama endpoint; override with OLLAMA_HOST (same variable the ollama CLI uses).
+OLLAMA_URL = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+if not OLLAMA_URL.startswith("http"):
+    OLLAMA_URL = "http://" + OLLAMA_URL
 GEN_SETTINGS = {"temperature": 0.3, "top_p": 0.9, "max_new_tokens": 220, "seed": 1234}
 
 
@@ -51,3 +64,36 @@ def generate(model, tok, messages: list[dict], settings: dict | None = None) -> 
             pad_token_id=tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id,
         )
     return tok.decode(out[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True).strip()
+
+
+def ollama_generate(model: str, messages: list[dict], settings: dict | None = None, timeout: float = 120) -> str:
+    """One answer from a GGUF model served by Ollama, with the same settings as generate().
+
+    `think: False` is the Ollama equivalent of enable_thinking=False in the chat template.
+    Raises RuntimeError with a readable hint if Ollama is not running or the model is missing.
+    """
+    s = {**GEN_SETTINGS, **(settings or {})}
+    body = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "think": False,
+        "options": {
+            "temperature": s["temperature"],
+            "top_p": s["top_p"],
+            "num_predict": s["max_new_tokens"],
+            "seed": s["seed"],
+        },
+    }
+    req = urllib.request.Request(
+        OLLAMA_URL + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            reply = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001 - turn any network error into one clear message
+        raise RuntimeError(
+            f"Ollama call failed for {model!r} at {OLLAMA_URL} ({e}). "
+            f"Is `ollama serve` running and did you `ollama pull {model}`?"
+        ) from e
+    return reply["message"]["content"].strip()

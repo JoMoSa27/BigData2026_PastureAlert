@@ -14,6 +14,9 @@ transformers
 peft
 accelerate
 huggingface_hub
+# Figures for the presentation (scripts/make_figures.py)
+matplotlib
+pandas
 # Development
 pytest
 ruff
