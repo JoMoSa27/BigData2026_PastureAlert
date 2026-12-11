@@ -95,6 +95,12 @@ the Kabré supercomputer at the National Center for High
 Technology (CeNAT), Costa Rica. GPU computing resources
 are provided by the Nukwä nodes.
 
+El entrenamiento se realizó en el clúster Kabré (CeNAT) en dos etapas:
+- **CPT (Continued Pre-Training)**: V100 32GB. ~53.5 minutos (español) y ~42.6 minutos (inglés).
+- **SFT (Supervised Fine-Tuning)**: L40S. ~2.6 minutos (español) y ~1.4 minutos (inglés).
+
+![Curvas de pérdida](docs/loss_curves.png)
+
 ### Hardware infrastructure
 
 The Nukwä infrastructure consists of 11 GPU computing nodes
@@ -131,7 +137,20 @@ Training configuration and execution time are recorded in
 
 ## Test results
 
-TODO (Allan): paste `results/summary.md` here.
+El modelo se evaluó con 40 preguntas por idioma que nunca vio durante el entrenamiento. La métrica clave es el "% ok automático", que mide cuántas respuestas fueron perfectas y pasaron el validador sin usar las reglas como red de seguridad.
+
+![Resultados de evaluación](docs/bar_chart.png)
+
+| idioma | modelo | % números clave | % nivel correcto | % ok automático |
+|---|---|---|---|---|
+| es | Base Qwen3-0.6B | 4.3 | 30.0 | 11.4 |
+| es | Ajustado v1 | 13.0 | 20.0 | 14.3 |
+| es | **Ajustado v2** | **34.8** | **20.0** | **28.6** |
+| en | Base Qwen3-0.6B | 8.7 | 40.0 | 20.0 |
+| en | Ajustado v1 | 13.0 | 40.0 | 20.0 |
+| en | **Ajustado v2** | **30.4** | **40.0** | **31.4** |
+
+El ajuste v2 multiplicó por 8 la capacidad del modelo base de retener "números clave" en español (de 4.3% a 34.8%) y más que duplicó el éxito automático. Para la evaluación estadística detallada (matriz de confusión, intervalo de confianza y Kappa), ver `results/summary.md`.
 
 ## Hugging Face model
 
@@ -175,10 +194,10 @@ Full plan, contracts between parts and timeline: [docs/SCOPE_AND_PLAN.md](docs/S
 <table>
   <tr>
     <td align="center" width="20%"><img src="docs/team/josue.png" width="120" alt="Josué Morera Salas"><br><b>Josué Morera Salas</b><br>Group Leader, integration<br><sub>CNCA-CeNAT</sub><br><sub><a href="mailto:josue.morerasalas@ucr.ac.cr">josue.morerasalas@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/josue-morera-salas-197909358/">LinkedIn</a></sub></td>
-    <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub>TODO contact</sub></td>
-    <td align="center" width="20%"><img src="docs/team/arturo.png" width="120" alt="Arturo Arrieta"><br><b>Arturo Arrieta</b><br>Model: training data and fine-tuning<br><sub>University of Costa Rica</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub><a href="mailto:fdiaz@cenat.ac.cr">fdiaz@cenat.ac.cr</a> · <a href="https://www.linkedin.com/in/fadiaza03/">LinkedIn</a></sub></td>
+    <td align="center" width="20%"><img src="docs/team/arturo.png" width="120" alt="Arturo Arrieta"><br><b>Arturo Arrieta</b><br>Model: training data and fine-tuning<br><sub>University of Costa Rica</sub><br><sub><a href="mailto:luis.arrietaarrieta@ucr.ac.cr">luis.arrietaarrieta@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/luis-arturo-arrieta-6926691a9/">LinkedIn</a></sub></td>
     <td align="center" width="20%"><img src="docs/team/elias.png" width="120" alt="Elías Alvarado"><br><b>Elías Alvarado</b><br>Model: LoRA training and local inference<br><sub>Costa Rica Institute of Technology</sub><br><sub><a href="https://www.linkedin.com/in/eliasalvaradocr">LinkedIn</a></sub></td>
-    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Allan González"><br><b>Allan González</b><br>Evaluation and science checks<br><sub>University of Costa Rica</sub><br><sub>allan.gonzalezvillalobos@ucr.ac.cr</sub></td>
+    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Allan González"><br><b>Allan González</b><br>Evaluation and science checks<br><sub>University of Costa Rica</sub><br><sub><a href="mailto:allan.gonzalezvillalobos@ucr.ac.cr">allan.gonzalezvillalobos@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/calibrallan/">LinkedIn</a></sub></td>
   </tr>
 </table>
 

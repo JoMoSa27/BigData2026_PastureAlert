@@ -1,0 +1,15 @@
+{
+  "modelo": "base",
+  "adaptadores": [],
+  "idioma": "es",
+  "base": "Qwen/Qwen3-0.6B",
+  "dispositivo": "cuda",
+  "preguntas": 40,
+  "pct_numeros_clave": 4.3,
+  "pct_nivel_correcto": 30.0,
+  "pct_ndmi_sin_umbral": 0.0,
+  "pct_ok_automatico": 11.4,
+  "largo_medio_caracteres": 388,
+  "tokens_medios": 109.9,
+  "segundos_medios": 0.44
+}

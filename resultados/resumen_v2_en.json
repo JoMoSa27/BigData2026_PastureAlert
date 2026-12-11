@@ -1,0 +1,18 @@
+{
+  "modelo": "v2",
+  "adaptadores": [
+    "models/adapter_v2_en"
+  ],
+  "idioma": "en",
+  "base": "Qwen/Qwen3-0.6B",
+  "repetition_penalty": 1.0,
+  "dispositivo": "cuda",
+  "preguntas": 40,
+  "pct_numeros_clave": 30.4,
+  "pct_nivel_correcto": 40.0,
+  "pct_ndmi_sin_umbral": 0.0,
+  "pct_ok_automatico": 31.4,
+  "largo_medio_caracteres": 273,
+  "tokens_medios": 95.8,
+  "segundos_medios": 0.22
+}
