@@ -1,0 +1,52 @@
+{
+  "base": {
+    "modelo": "base",
+    "adaptadores": [],
+    "idioma": "en",
+    "base": "Qwen/Qwen3-0.6B",
+    "dispositivo": "cuda",
+    "preguntas": 40,
+    "pct_numeros_clave": 8.7,
+    "pct_nivel_correcto": 40.0,
+    "pct_ndmi_sin_umbral": 50.0,
+    "pct_ok_automatico": 20.0,
+    "largo_medio_caracteres": 593,
+    "tokens_medios": 129.6,
+    "segundos_medios": 0.37
+  },
+  "adapter": {
+    "modelo": "adapter",
+    "adaptadores": [
+      "models/adapter_en"
+    ],
+    "idioma": "en",
+    "base": "Qwen/Qwen3-0.6B",
+    "dispositivo": "cuda",
+    "preguntas": 40,
+    "pct_numeros_clave": 13.0,
+    "pct_nivel_correcto": 40.0,
+    "pct_ndmi_sin_umbral": 0.0,
+    "pct_ok_automatico": 20.0,
+    "largo_medio_caracteres": 236,
+    "tokens_medios": 85.2,
+    "segundos_medios": 0.26
+  },
+  "v2": {
+    "modelo": "v2",
+    "adaptadores": [
+      "models/adapter_v2_en"
+    ],
+    "idioma": "en",
+    "base": "Qwen/Qwen3-0.6B",
+    "repetition_penalty": 1.0,
+    "dispositivo": "cuda",
+    "preguntas": 40,
+    "pct_numeros_clave": 30.4,
+    "pct_nivel_correcto": 40.0,
+    "pct_ndmi_sin_umbral": 0.0,
+    "pct_ok_automatico": 31.4,
+    "largo_medio_caracteres": 273,
+    "tokens_medios": 95.8,
+    "segundos_medios": 0.22
+  }
+}

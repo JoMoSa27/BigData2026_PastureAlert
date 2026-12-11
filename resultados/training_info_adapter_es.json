@@ -1,0 +1,33 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "init_adapter": "models/adapter_cpt_es",
+  "train_file": "logs/sft_es_653750.jsonl",
+  "train_examples": 628,
+  "val_examples": 22,
+  "epochs": 2.0,
+  "max_steps": -1,
+  "steps_done": 80,
+  "seconds": 232.9,
+  "seconds_per_step": 2.91,
+  "final_train_loss": 0.8239,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "learning_rate": 0.0002,
+  "batch_size": 4,
+  "grad_accum": 4,
+  "max_len": 1024,
+  "hardware": {
+    "cpu_threads": 24,
+    "cuda": true,
+    "platform": "Linux-5.14.0-503.31.1.el9_5.x86_64-x86_64-with-glibc2.34"
+  }
+}
