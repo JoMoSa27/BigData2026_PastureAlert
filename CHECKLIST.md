@@ -3,6 +3,8 @@
 From the course page "Deliverables and team checklist". Status: ✅ done, 🟡 in progress, ⬜ not started.
 Update this table when an item changes. `python scripts/check_phases.py` shows the state of the data and model items.
 
+See [docs/HANDOFF.md](docs/HANDOFF.md) for the current status and who does what next.
+
 ## Before Friday
 
 | # | Item | Owner | Status | Where |
@@ -15,28 +17,28 @@ Update this table when an item changes. `python scripts/check_phases.py` shows t
 | 6 | README: pitch deck slide | Josué | ✅ | `docs/pitch_slide.png` + link in README |
 | 7 | README: project plan | Josué | ✅ | [README.md](README.md) → Plan |
 | 8 | README: team members section | everyone | 🟡 | [README.md](README.md) → Team |
-| 9 | README: photo of each member | everyone | ⬜ | `docs/team/<name>.jpg` |
-| 10 | README: university of each member | everyone | ⬜ | README → Team |
-| 11 | README: contact of each member | everyone | ⬜ | README → Team |
+| 9 | README: photo of each member | everyone | 🟡 | Josué, Elías, Allan done; Fabián, Arturo missing (`docs/team/raw/` + `scripts/team_photos.py`) |
+| 10 | README: university of each member | everyone | ✅ | README → Team |
+| 11 | README: contact of each member | everyone | 🟡 | Fabián, Arturo missing |
 | 12 | Dataset collection or creation | Fabián (sites), Josué (history), Arturo (conversations) | 🟡 | `config/paddocks.geojson`, `data/records.jsonl`, `data/train.jsonl` |
 | 13 | Base model testing (Qwen3-0.6B) | Alan | ⬜ | `scripts/run_model.py --tag base` → `results/answers_base.jsonl` |
 | 14 | Fine-tuning | Elías, Arturo | ✅ | Kabré (CPT on manuals → SFT); packaged as GGUF |
 | 15 | Model testing (base vs. fine-tuned) | Alan, Josué | 🟡 | `scripts/run_model.py --gguf …` (base and tuned), `scripts/compare.py` → `results/summary.md` |
 | 16 | Hugging Face model upload | Elías | ⬜ | `scripts/upload_hf.py` (writes the model card) |
-| 17 | Slides: team members | Josué | ⬜ | `docs/slides.pdf` |
-| 18 | Slides: description and question | Josué | ⬜ | |
-| 19 | Slides: dataset description | Arturo | ⬜ | numbers from `scripts/build_conversations.py` output |
-| 20 | Slides: compute resources | Elías | ⬜ | `models/adapter/training_info.json` |
-| 21 | Slides: method | Elías | ⬜ | |
+| 17 | Slides: team members | Josué | 🟡 | `docs/slides.pdf` |
+| 18 | Slides: description and question | Josué | ✅ | |
+| 19 | Slides: dataset description | Arturo | 🟡 | numbers from `scripts/build_conversations.py` output |
+| 20 | Slides: compute resources | Elías | 🟡 | `models/adapter/training_info.json` |
+| 21 | Slides: method | Elías | 🟡 | |
 | 22 | Slides: test results | Alan | ⬜ | `results/summary.md` |
-| 23 | Live demo plan | Josué | ⬜ | `python scripts/serve.py`, 4 questions: one paddock, one rain, one vet (redirect), one off-topic (abstain) |
+| 23 | Live demo plan | Arturo (laptop) | ✅ | [docs/DEMO.md](docs/DEMO.md); `python scripts/serve.py`, 4 questions: one paddock, one rain, one vet (redirect), one off-topic (abstain) |
 | 24 | Repo: Hugging Face model URL | Elías | ⬜ | README |
 | 25 | Repo: dataset (or link) | Arturo | 🟡 | `data/` |
 | 26 | Repo: fine-tuning description and method | Elías | ⬜ | README → Method |
-| 27 | Repo: slides as PDF | Josué | ⬜ | `docs/slides.pdf` |
+| 27 | Repo: slides as PDF | team | ⬜ | `docs/slides.pdf` |
 | 28 | Repo: test results | Alan | ⬜ | `results/summary.md` |
 | 29 | Practice 1 and 2, demo recording as backup | everyone | ⬜ | `docs/demo.mp4` (or link) |
-| 30 | Hackathon deliverables form (one per team) | Josué | ⬜ | course page → deliverables form: question, HF model URL, GitHub URL, members |
+| 30 | Hackathon deliverables form (one per team) | team | ⬜ | course page → deliverables form: question, HF model URL, GitHub URL, members |
 
 ## Commands for each step
 
