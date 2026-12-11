@@ -449,8 +449,12 @@ function setPalette(c){document.body.classList.remove('pal-tierra','pal-cielo');
 
 async function init(){
   renderIndices();
-  try{ FARM=await (await fetch('/api/farm')).json(); if(FARM.error) throw new Error(FARM.error); }
-  catch(e){ dataBanner.innerHTML=`Could not load the paddocks from the local server (${esc(e.message)}). Run: <code>python scripts/serve.py</code> and open http://localhost:8000`; dataBanner.classList.remove('hidden'); return; }
+  try{
+    const r=await fetch('/api/farm');
+    if(!(r.headers.get('Content-Type')||'').includes('json')) throw new Error('this page is not being served by scripts/serve.py');
+    FARM=await r.json(); if(FARM.error) throw new Error(FARM.error);
+  }
+  catch(e){ dataBanner.innerHTML=`Could not load the paddocks (${esc(e.message)}). This page needs the local server: run <code>python scripts/serve.py</code> in the repository and open <b>http://localhost:8000/paddocks.html</b>. Opening the file directly, with a preview extension or on GitHub Pages does not work.`; dataBanner.classList.remove('hidden'); return; }
   selected=FARM.paddocks[0]?.id ?? null;
   renderThresholds(); renderBanner(); renderModels(); renderAll();
   if(selected!==null) map.fitBounds(L.polygon(pad(selected).polygon).getBounds(),{maxZoom:16}); else fitAll();
