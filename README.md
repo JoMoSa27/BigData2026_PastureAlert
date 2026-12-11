@@ -90,11 +90,48 @@ The stages and their limits are described in [docs/PIPELINE.md](docs/PIPELINE.md
 
 ## Computational resources
 
-TODO (Elías): hardware, CPU cores, memory and training time, copied from `models/adapter/training_info.json`.
+The computational infrastructure used for this project is
+the Kabré supercomputer at the National Center for High
+Technology (CeNAT), Costa Rica. GPU computing resources
+are provided by the Nukwä nodes.
+
+### Hardware infrastructure
+
+The Nukwä infrastructure consists of 11 GPU computing nodes
+with two hardware configurations:
+
+| Specification | NVIDIA Tesla V100 | NVIDIA L40S |
+| --- | --- | --- |
+| Available nodes | 4 | 7 |
+| GPUs per node | 1 | 1 |
+| GPU architecture | Volta | Ada Lovelace |
+| CPU cores per node | 24 | 20 |
+| CPU frequency | 2.20 GHz | 2.00 GHz |
+| Threads per core | 1 | 1 |
+| System RAM per node | 32 GB | 256 GB |
+
+### Fine-tuning environment
+
+| Specification | Value |
+| --- | --- |
+| Supercomputer | Kabré |
+| Computing nodes | Nukwä |
+| GPU | NVIDIA L40S |
+| GPU memory (VRAM) | 48 GB |
+| Number of GPUs | 1 |
+| CPU cores | 20 |
+| CPU frequency | 2.00 GHz |
+| System RAM | 256 GB |
+| Base model | Qwen/Qwen3-0.6B |
+| Fine-tuning method | LoRA |
+| Training time | Pending |
+
+Training configuration and execution time are recorded in
+`models/adapter/training_info.json`.
 
 ## Test results
 
-TODO (Alan): paste `results/summary.md` here.
+TODO (Allan): paste `results/summary.md` here.
 
 ## Hugging Face model
 
@@ -137,11 +174,11 @@ Full plan, contracts between parts and timeline: [docs/SCOPE_AND_PLAN.md](docs/S
 
 <table>
   <tr>
-    <td align="center" width="20%"><img src="docs/team/josue.png" width="120" alt="Josué Morera Salas"><br><b>Josué Morera Salas</b><br>Group Leader, integration<br><sub>CNCA-CeNAT</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/josue.png" width="120" alt="Josué Morera Salas"><br><b>Josué Morera Salas</b><br>Group Leader, integration<br><sub>CNCA-CeNAT</sub><br><sub><a href="mailto:josue.morerasalas@ucr.ac.cr">josue.morerasalas@ucr.ac.cr</a> · <a href="https://www.linkedin.com/in/josue-morera-salas-197909358/">LinkedIn</a></sub></td>
     <td align="center" width="20%"><img src="docs/team/fabian.png" width="120" alt="Fabián Díaz Sánchez"><br><b>Fabián Díaz Sánchez</b><br>Subject Lead: sites, manuals, rules<br><sub>PRIAS-CeNAT</sub><br><sub>TODO contact</sub></td>
     <td align="center" width="20%"><img src="docs/team/arturo.png" width="120" alt="Arturo Arrieta"><br><b>Arturo Arrieta</b><br>Model: training data and fine-tuning<br><sub>University of Costa Rica</sub><br><sub>TODO contact</sub></td>
     <td align="center" width="20%"><img src="docs/team/elias.png" width="120" alt="Elías Alvarado"><br><b>Elías Alvarado</b><br>Model: LoRA training and local inference<br><sub>Costa Rica Institute of Technology</sub><br><sub><a href="https://www.linkedin.com/in/eliasalvaradocr">LinkedIn</a></sub></td>
-    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Alan González"><br><b>Alan González</b><br>Evaluation and science checks<br><sub>TODO university</sub><br><sub>TODO contact</sub></td>
+    <td align="center" width="20%"><img src="docs/team/alan.png" width="120" alt="Allan González"><br><b>Allan González</b><br>Evaluation and science checks<br><sub>University of Costa Rica</sub><br><sub>allan.gonzalezvillalobos@ucr.ac.cr</sub></td>
   </tr>
 </table>
 

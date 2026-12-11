@@ -15,6 +15,7 @@ Protocolo ciego:
 Aviso: data/records.jsonl es MOCK hasta que los 20 potreros reales tengan
 records. Regenerar con `--template` cuando lleguen; el script es idempotente.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -86,7 +87,7 @@ def _nested_from_flat(r: dict) -> tuple[dict, dict]:
     }
     if sat["reliable"] is None:
         vp = r.get("valid_pixels_pct")
-        sat["reliable"] = (vp is not None and vp >= 60 and sat["ndvi_mean"] is not None)
+        sat["reliable"] = vp is not None and vp >= 60 and sat["ndvi_mean"] is not None
     wx = {
         "forecast_7d_mm": r.get("forecast_7d_mm"),
         "thi_max_next_7d": r.get("thi_max_next_7d"),
@@ -109,10 +110,17 @@ def pick_paddocks(by_pdk: dict[str, dict]) -> tuple[str, str, str] | None:
     # Prefer the paddocks held out of training (build_conversations.py --holdout), so the
     # blind test never asks about a paddock the model saw during fine-tuning.
     hold = ROOT / "data" / "holdout_records.jsonl"
-    held = {json.loads(x)["paddock"] for x in hold.read_text(encoding="utf-8").splitlines() if x.strip()} if hold.exists() else set()
+    held = (
+        {json.loads(x)["paddock"] for x in hold.read_text(encoding="utf-8").splitlines() if x.strip()}
+        if hold.exists()
+        else set()
+    )
     names = sorted(n for n in by_pdk if n in held) or sorted(by_pdk.keys())
     if not held:
-        print("[blind] AVISO: no hay data/holdout_records.jsonl; las preguntas usan potreros de entrenamiento.", file=sys.stderr)
+        print(
+            "[blind] AVISO: no hay data/holdout_records.jsonl; las preguntas usan potreros de entrenamiento.",
+            file=sys.stderr,
+        )
     if not names:
         return None
     if len(names) == 1:
@@ -129,8 +137,10 @@ def template(records: list[dict]) -> list[dict]:
         raise SystemExit(f"Sin paddocks en {RECORDS}")
     p1, p2, p3 = p
     if len(by_pdk) < 3:
-        print(f"[blind] AVISO: solo {len(by_pdk)} paddocks en records.jsonl. "
-              f"Regenerar cuando lleguen los 20 reales.", file=sys.stderr)
+        print(
+            f"[blind] AVISO: solo {len(by_pdk)} paddocks en records.jsonl. Regenerar cuando lleguen los 20 reales.",
+            file=sys.stderr,
+        )
 
     rows = []
     for i, item in enumerate(QUESTIONS, start=1):
@@ -145,15 +155,17 @@ def template(records: list[dict]) -> list[dict]:
                 pdk = p3
         # Boundary no-paddock y technical no tienen expected_alarm claro
         exp = expected_alarm_from_record(by_pdk[pdk]) if pdk else None
-        rows.append({
-            "id": f"q{i:02d}",
-            "question": q,
-            "paddock": pdk,
-            "category": item["cat"],
-            "expected_alarm": exp,
-            "rater1_alarm": None,
-            "rater2_alarm": None,
-        })
+        rows.append(
+            {
+                "id": f"q{i:02d}",
+                "question": q,
+                "paddock": pdk,
+                "category": item["cat"],
+                "expected_alarm": exp,
+                "rater1_alarm": None,
+                "rater2_alarm": None,
+            }
+        )
     return rows
 
 
@@ -226,8 +238,10 @@ def main(argv=None) -> int:
         )
         n_true = sum(1 for r in rows if r["expected_alarm"] is True)
         n_false = sum(1 for r in rows if r["expected_alarm"] is False)
-        print(f"[blind] escrito {args.out}: {len(rows)} preguntas "
-              f"(alarma=true: {n_true}, false: {n_false}, n/a: {len(rows)-n_true-n_false})")
+        print(
+            f"[blind] escrito {args.out}: {len(rows)} preguntas "
+            f"(alarma=true: {n_true}, false: {n_false}, n/a: {len(rows) - n_true - n_false})"
+        )
         return 0
 
     if args.fill:
@@ -253,8 +267,7 @@ def main(argv=None) -> int:
         for e in errs:
             print(f"  - {e}")
         return 1
-    print(f"[blind] OK: {len(rows)} preguntas, "
-          f"{sum(1 for r in rows if r['category'] != 'paddock')} boundary")
+    print(f"[blind] OK: {len(rows)} preguntas, {sum(1 for r in rows if r['category'] != 'paddock')} boundary")
     return 0
 
 

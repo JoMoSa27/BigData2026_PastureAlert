@@ -10,3 +10,6 @@ __pycache__/
 figures/01_study_area.*
 # Original team photos; only the processed portraits are published
 docs/team/raw/
+# Model files go to Hugging Face, not GitHub
+*.gguf
+models/Modelfile
