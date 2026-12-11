@@ -11,6 +11,13 @@ POST /api/ask    {"question": "...", "lang": "es" | "en", "paddock_id": "3" | nu
      exactly the context it was trained on. A paddock without records gets a "no data yet" answer.
 POST /api/message  {"paddock_id": "3", "date": ..., "lang": ...} -> {"message": "..."}  first chat bubble
 
+Comparing models (paddocks.html): register each GGUF model served by Ollama with --model NAME=TAG,
+    python scripts/serve.py --model base=hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0 \
+                            --model es=hf.co/<user>/<repo-es>:Q8_0 --model en=hf.co/<user>/<repo-en>:Q8_0
+and add "model": NAME (or "rules") to /api/ask. Each model gets the same system prompt, context and
+settings (model_io.GEN_SETTINGS). Its raw text is returned with the validator's findings instead of
+being replaced by the template, so the differences between models stay visible.
+
 Only the standard library is needed for the rules mode. Runs on the farmer's machine or a
 cluster node; nothing is sent to external services.
 """
@@ -20,6 +27,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sys
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,10 +35,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pasturealert import chat, geo, llm, message, rules, service  # noqa: E402
+from pasturealert import chat, geo, llm, message, model_io, rules, service  # noqa: E402
 
 PADDOCKS = ROOT / "config" / "paddocks.geojson"
 RECORDS = ROOT / "data" / "records.jsonl"
+HOLDOUT = ROOT / "data" / "holdout_records.jsonl"  # paddocks kept out of training (blind test)
+MODELS: dict[str, str] = {}  # name -> Ollama model tag, from --model NAME=TAG
+MODEL_LABELS = {"base": "Qwen3 base", "es": "Fine-tuned ES", "en": "Fine-tuned EN"}
 NO_DATA = {
     "es": "Todavía no tengo datos de este potrero. Le aviso cuando llegue la primera imagen clara.",
     "en": "I have no data for this paddock yet. I will tell you when the first clear image arrives.",
@@ -64,8 +75,21 @@ def load_farm(paddocks_path: Path | None = None, records_path: Path | None = Non
                 "records": recs,
             }
         )
+    holdout = set()
+    if HOLDOUT.exists():
+        holdout = {json.loads(x)["paddock"] for x in HOLDOUT.read_text(encoding="utf-8").splitlines() if x.strip()}
+    for p in paddocks:
+        p["holdout"] = p["name"] in holdout
     mock = any(r.get("mock") for p in paddocks for r in p["records"])
-    return {"paddocks": paddocks, "mock": mock, "thresholds": rules.THRESHOLDS, "context_keys": llm.CONTEXT_KEYS}
+    models = [{"name": "rules", "label": "Rules (no model)"}]
+    models += [{"name": n, "label": MODEL_LABELS.get(n, n), "tag": t} for n, t in MODELS.items()]
+    return {
+        "paddocks": paddocks,
+        "mock": mock,
+        "thresholds": rules.THRESHOLDS,
+        "context_keys": llm.CONTEXT_KEYS,
+        "models": models,
+    }
 
 
 def find_record(paddock_id: str | None, date: str | None) -> tuple[dict | None, dict | None]:
@@ -107,13 +131,55 @@ def context_from_interface(p: dict | None) -> dict | None:
     }
 
 
+def rules_answer(question: str, ctx: dict | None, lang: str) -> dict:
+    """The rule-based answer (template or fixed boundary answer), without any model."""
+    kind = chat.route(question)
+    if kind != "paddock":
+        text = chat.BOUNDARY_ANSWERS[lang][kind]
+    elif ctx is None:
+        text = chat.BOUNDARY_ANSWERS[lang]["no_paddock"]
+    else:
+        text = message.paddock_message(ctx, lang)
+    return {"answer": text, "kind": kind, "mode": "rules", "model": "rules", "validator_errors": []}
+
+
+def model_answer(name: str, question: str, ctx: dict | None, lang: str) -> dict:
+    """One registered model's raw answer, with the validator's findings (not replaced by the template)."""
+    if name == "rules":
+        return rules_answer(question, ctx, lang)
+    if name not in MODELS:
+        raise ValueError(f"unknown model {name!r}; start serve.py with --model {name}=<ollama tag>")
+    kind = chat.route(question)
+    messages = [
+        {"role": "system", "content": llm.SYSTEM_PROMPT},
+        {"role": "user", "content": llm.user_turn(ctx, question)},
+    ]
+    t0 = time.perf_counter()
+    try:
+        text = model_io.ollama_generate(MODELS[name], messages)
+    except RuntimeError as e:
+        return {"answer": "", "kind": kind, "mode": "error", "model": name, "error": str(e), "validator_errors": []}
+    errs = message.validate(text, ctx, lang) if kind == "paddock" and ctx is not None else []
+    return {
+        "answer": text,
+        "kind": kind,
+        "mode": "model",
+        "model": name,
+        "seconds": round(time.perf_counter() - t0, 1),
+        "validator_errors": errs,
+    }
+
+
 def ask(body: dict) -> dict:
     question = str(body.get("question", "")).strip()[:500]
     lang = body.get("lang") if body.get("lang") in ("es", "en") else "es"
     if "paddock_id" not in body:  # older interface: it sends its own paddock numbers
         return chat.answer(question, context_from_interface(body.get("paddock")), lang)
     p, rec = find_record(body.get("paddock_id"), body.get("date"))
-    result = chat.answer(question, rec, lang)
+    if body.get("model"):  # comparison: one named model, raw answer
+        result = model_answer(str(body["model"]), question, rec, lang)
+    else:
+        result = chat.answer(question, rec, lang)
     if p is not None and rec is None and result["kind"] == "paddock":
         result["answer"] = NO_DATA[lang]  # a study paddock whose data has not been downloaded yet
     return result
@@ -162,10 +228,24 @@ def main() -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--paddocks", default=str(PADDOCKS), help="paddock polygons (C1)")
     ap.add_argument("--records", default=str(RECORDS), help="records per paddock and date (C2)")
+    ap.add_argument(
+        "--model",
+        action="append",
+        default=[],
+        metavar="NAME=TAG",
+        help="a GGUF model served by Ollama, e.g. base=hf.co/Qwen/Qwen3-0.6B-GGUF:Q8_0 (repeatable)",
+    )
     args = ap.parse_args()
     PADDOCKS, RECORDS = Path(args.paddocks), Path(args.records)
+    for spec in args.model:
+        name, sep, tag = spec.partition("=")
+        if not sep or not name or not tag or name == "rules":
+            ap.error(f"--model expects NAME=TAG (NAME not 'rules'), got {spec!r}")
+        MODELS[name] = tag
     server = ThreadingHTTPServer((args.host, args.port), partial(Handler, directory=str(ROOT / "web")))
     print(f"PastureAlert on http://{args.host}:{args.port}  (Ctrl+C to stop)")
+    for name, tag in MODELS.items():
+        print(f"  model {name}: {tag} (Ollama at {model_io.OLLAMA_URL})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

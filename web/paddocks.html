@@ -102,6 +102,8 @@
   .datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
   .datebar select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
   .banner{background:#FFF8E6;border:1px solid #F1D79B;color:#5A4300;padding:10px 12px;border-radius:12px;font-size:15px;margin:0 0 14px}
+  .msg .who{display:block;font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px}
+  .msg .warn{display:block;font-size:12px;color:#8E1B1B;margin-top:6px}
   .proto{font-size:12px;background:var(--accent);color:#1b1b1b;padding:3px 8px;border-radius:999px;font-weight:700}
 </style>
 </head>
@@ -159,6 +161,8 @@
 
     <div class="card">
       <h2>3. Ask PastureAlert</h2><div class="field" style="margin-top:0"><label for="lang">Language</label><select id="lang" onchange="msgLang=this.value;renderAll()" style="font:inherit;padding:6px;border-radius:8px"><option value="es">Español</option><option value="en">English</option></select></div>
+      <div class="field" style="margin-top:0"><label for="modelSel">Model</label><select id="modelSel" onchange="renderModelNote()" style="font:inherit;padding:6px;border-radius:8px;max-width:230px"></select></div>
+      <p class="src" id="modelNote" style="margin-top:0"></p>
       <div class="phone">
         <div class="tg-head"><div class="avatar">P</div><div><b>PastureAlert</b><br><span class="muted" style="font-size:13px" id="chatMode">assistant</span></div></div>
         <!-- First bubble: summary of the selected paddock and date. Then the conversation. -->
@@ -239,7 +243,7 @@ function rec(p){ if(!p||!p.records.length) return null; return p.records.find(r=
 
 // ---------- Levels come from rules.py (rule_decision in each record) ----------
 const LVL={green:"ok",yellow:"warn",red:"bad",grey:"none"};
-const LABEL={ok:"Good",warn:"Caution",bad:"Needs rest",none:"No clear image"};
+const LABEL={ok:"Good",warn:"Caution",bad:"Needs attention",none:"No clear image"};
 function decide(p){
   const r=rec(p);
   if(!r) return {lvl:"none",label:"No data yet",reason:"The satellite and weather data for this paddock have not been downloaded yet.",r:null};
@@ -251,7 +255,8 @@ function decide(p){
   if(d.heat==="red") why.push("Very strong heat for the cattle.");
   if(d.heat==="yellow") why.push("Strong heat for the cattle.");
   if(!why.length) why.push("Green grass in good condition.");
-  return {lvl,label:LABEL[lvl],reason:why.join(" "),r,d};
+  const label=lvl==="bad"&&d.grass==="red"?"Needs rest":LABEL[lvl];  // rest only when the grass itself is red
+  return {lvl,label,reason:why.join(" "),r,d};
 }
 const COLORS={ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)",none:"var(--none)"};
 const HEX={ok:"#2E7D32",warn:"#A15C00",bad:"#C62828",none:"#6B7280"};
@@ -309,14 +314,48 @@ const OFFLINE={es:'No hay conexión con el servidor local. Ejecute: python scrip
 async function post(url,body){ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); return r.json(); }
 // The server looks up the record by paddock id and date, so the model sees exactly the stored context.
 function choice(){ const p=pad(selected), r=rec(p); return {paddock_id:selected,date:r?r.date:null,lang:msgLang}; }
+// Model choice: "app" = the app's own path (model from PASTUREALERT_GGUF/ADAPTER, template if the
+// validator fails); a model name = that model's raw answer; "compare" = the same question to every model.
+const WHO={app:"App"}; 
+function renderModels(){
+  const ms=FARM.models||[{name:"rules",label:"Rules (no model)"}];
+  ms.forEach(m=>WHO[m.name]=m.label);
+  const opts=[["app","App (validated answer)"],...ms.map(m=>[m.name,m.label])];
+  if(ms.length>1) opts.push(["compare","⚖ Compare all models"]);
+  modelSel.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  modelSel.value=ms.length>1?"compare":"app";
+  renderModelNote();
+}
+function renderModelNote(){
+  const n=(FARM.models||[]).length-1;
+  modelNote.textContent=n?`Same question, paddock, date and settings for every model. Raw answers are shown with the validator's warnings.`
+    :'No models registered. Start the server with --model NAME=TAG (Ollama) to compare models.';
+}
+async function askOne(q,model){
+  const b=bubble('…',false);
+  const who=model?WHO[model]:WHO.app;
+  try{
+    const data=await post('/api/ask',{question:q,...choice(),...(model?{model}:{})});
+    b.textContent='';
+    const h=document.createElement('span'); h.className='who';
+    h.textContent=who+(data.seconds!=null?` · ${data.seconds} s`:'')+(model?'':` · ${data.mode==='model'?'model':'rules'}`);
+    b.appendChild(h);
+    b.appendChild(document.createTextNode(data.error?`⚠ ${data.error}`:(data.answer||'No answer.')));
+    if(data.validator_errors&&data.validator_errors.length){
+      const w=document.createElement('span'); w.className='warn';
+      w.textContent=(model?'⚠ Validator: ':'⚠ Model answer replaced by the template: ')+data.validator_errors.join('; ');
+      b.appendChild(w);
+    }
+    chatMode.textContent=model?who:(data.mode==='model'?'fine-tuned Qwen3':'rules (model not loaded)');
+  }catch(e){ b.textContent=OFFLINE[msgLang]; }
+  chatLog.scrollTop=chatLog.scrollHeight;
+}
 async function ask(q){
   q=(q||'').trim(); if(!q)return; askInput.value='';
-  bubble(q,true); const wait=bubble('…',false);
-  try{
-    const data=await post('/api/ask',{question:q,...choice()});
-    wait.textContent=data.answer||data.error||'No answer.';
-    chatMode.textContent=data.mode==='model'?'fine-tuned Qwen3':'rules (model not loaded)';
-  }catch(e){ wait.textContent=OFFLINE[msgLang]; }
+  bubble(q,true);
+  const m=modelSel.value;
+  if(m==='compare'){ for(const x of FARM.models) await askOne(q,x.name); }  // one after another: CPU only
+  else await askOne(q,m==='app'?null:m);
 }
 async function firstMessage(){
   [...chatLog.querySelectorAll(".msg:not(#tgMsg)")].forEach(m=>m.remove());
@@ -334,13 +373,13 @@ function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function renderList(){
   if(!FARM.paddocks.length){ padList.innerHTML='<p class="muted">No paddocks in config/paddocks.geojson.</p>'; return; }
   padList.innerHTML=FARM.paddocks.map(p=>{const d=decide(p);return `<button class="pad ${p.id===selected?'sel':''}" onclick="select('${esc(p.id)}',true)">
-      <span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span><span><b>${esc(p.name)}</b><br><span class="muted" style="font-size:14px">${p.area_ha} ha · ${p.records.length} clear images</span></span></button>`}).join('');
+      <span class="badge b-${d.lvl}">${SYM[d.lvl]} ${d.label}</span><span><b>${esc(p.name)}</b><br><span class="muted" style="font-size:14px">${p.area_ha} ha · ${p.records.length} clear images${p.holdout?' · <b>blind test</b>':''}</span></span></button>`}).join('');
 }
 function renderDetail(){
   const p=pad(selected);
   if(!p){ dTitle.textContent='2. Paddock status'; dStatus.innerHTML='<p class="muted">Select a paddock on the map or in the list.</p>'; dTiles.innerHTML=''; dTodo.innerHTML=''; spark.innerHTML=''; dateSel.innerHTML=''; payload.textContent=''; return; }
   const d=decide(p), r=d.r;
-  dTitle.textContent=`2. ${p.name}`;
+  dTitle.textContent=`2. ${p.name}${p.holdout?' · blind test (not used in training)':''}`;
   dateSel.innerHTML=p.records.length?p.records.slice().reverse().map((x,i)=>`<option value="${x.date}" ${x===r?'selected':''}>${x.date}${i===0?' (latest)':''}</option>`).join(''):'<option>no images yet</option>';
   dateSel.disabled=!p.records.length;
   dateNote.textContent=r&&r.forecast_is_observed?'Past date: "next 7 days" is the rain that actually fell.':'';
@@ -413,7 +452,7 @@ async function init(){
   try{ FARM=await (await fetch('/api/farm')).json(); if(FARM.error) throw new Error(FARM.error); }
   catch(e){ dataBanner.innerHTML=`Could not load the paddocks from the local server (${esc(e.message)}). Run: <code>python scripts/serve.py</code> and open http://localhost:8000`; dataBanner.classList.remove('hidden'); return; }
   selected=FARM.paddocks[0]?.id ?? null;
-  renderThresholds(); renderBanner(); renderAll();
+  renderThresholds(); renderBanner(); renderModels(); renderAll();
   if(selected!==null) map.fitBounds(L.polygon(pad(selected).polygon).getBounds(),{maxZoom:16}); else fitAll();
 }
 init();
